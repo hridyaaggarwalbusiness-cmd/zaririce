@@ -87,3 +87,41 @@
 }
 #image-loader::backdrop { background: #0c2318; }
 #image-loader progress { accent-color: #d5bd81; }
+
+#image-loader[open] {
+  text-align: center;
+  padding: 1.5rem;
+  animation: none;
+}
+#image-loader .opening-brand {
+  font: 600 .9rem Georgia, serif;
+  letter-spacing: .4em;
+  padding-left: .4em;
+  color: #e6cd90;
+}
+#image-loader .opening-grains { display: flex; gap: .5rem; margin: .8rem 0; }
+#image-loader .opening-grains i {
+  width: .52rem;
+  height: 1.35rem;
+  background: #dcc38c;
+  border-radius: 85% 12%;
+  transform: rotate(30deg);
+  animation: zari-grain-rise 2.4s ease-in-out infinite;
+}
+#image-loader .opening-grains i:nth-child(2) { animation-delay: .2s; }
+#image-loader .opening-grains i:nth-child(3) { animation-delay: .4s; }
+#image-status {
+  max-width: 20ch;
+  margin: 0 0 1rem;
+  color: #fff4da;
+  font: 400 clamp(1.8rem, 5vw, 3.6rem)/1.15 Georgia, serif;
+  text-wrap: balance;
+}
+#image-loader progress { height: .25rem; width: 8rem; }
+@keyframes zari-grain-rise {
+  0%, 65%, 100% { transform: translateY(0) rotate(30deg); }
+  32% { transform: translateY(-.45rem) rotate(45deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #image-loader .opening-grains i { animation: none; }
+}

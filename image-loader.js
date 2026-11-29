@@ -48,6 +48,7 @@ const zariImageFiles = [
   const dialog = document.getElementById('image-loader');
   const progress = dialog.querySelector('progress');
   const status = dialog.querySelector('p');
+  const welcome = status.textContent;
   const retry = dialog.querySelector('button');
   const pending = new Set(zariImageFiles);
   progress.max = pending.size;
@@ -57,7 +58,7 @@ const zariImageFiles = [
 
   async function loadImages() {
     retry.hidden = true;
-    status.textContent = 'Loading ZARI images…';
+    status.textContent = welcome;
     await Promise.allSettled(Array.from(pending, async file => {
       const image = new Image();
       image.src = 'assets/' + file;
