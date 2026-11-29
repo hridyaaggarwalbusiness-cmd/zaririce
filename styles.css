@@ -66,3 +66,24 @@
 #craft .cx-steps{padding-bottom:var(--cx-panel-h)}
 #craft .cx-step{min-height:var(--cx-dwell)}
 @media(max-width:760px){#craft .cx-steps{padding-bottom:0}#craft .cx-stage-img{max-height:min(46svh,max(100px,calc(100svh - var(--navh) - 120px)))}#craft .cx-sticky{padding-bottom:10px;background:#f5d9c1;z-index:4}}
+
+#image-loader[open] {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 1rem;
+  background: #0c2318;
+  color: ivory;
+}
+#image-loader::backdrop { background: #0c2318; }
+#image-loader progress { accent-color: #d5bd81; }
