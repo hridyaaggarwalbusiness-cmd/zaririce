@@ -56,6 +56,11 @@ const zariImageFiles = [
   dialog.addEventListener('cancel', event => event.preventDefault());
   dialog.showModal();
 
+  // Give the welcome line time on screen even when every image is cached.
+  const welcomeShown = new Promise(resolve => {
+    requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(resolve, 2400)));
+  });
+
   async function loadImages() {
     retry.hidden = true;
     status.textContent = welcome;
@@ -71,6 +76,7 @@ const zariImageFiles = [
       retry.hidden = false;
       return;
     }
+    await welcomeShown;
     dialog.close();
   }
 

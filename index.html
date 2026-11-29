@@ -1,13 +1,72 @@
 <!DOCTYPE html>
 
-<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><meta content="#0c2318" name="theme-color"/><meta content="ZARI — the art of fine rice. A concept website for Shubh Lakshmi Foods." name="description"/><title>ZARI — Woven with care | V3.9</title><link href="styles.css" rel="stylesheet"/></head>
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><meta content="#0c2318" name="theme-color"/><meta content="ZARI — the art of fine rice. A concept website for Shubh Lakshmi Foods." name="description"/><title>ZARI — Woven with care | V3.9</title><link href="styles.css" rel="stylesheet"/><style>
+#image-loader[open] {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 1rem;
+  background: #0c2318;
+  color: ivory;
+}
+#image-loader::backdrop { background: #0c2318; }
+#image-loader progress { accent-color: #d5bd81; }
+
+#image-loader[open] {
+  text-align: center;
+  padding: 1.5rem;
+  animation: none;
+}
+#image-loader .opening-brand {
+  font: 600 .9rem Georgia, serif;
+  letter-spacing: .4em;
+  padding-left: .4em;
+  color: #e6cd90;
+}
+#image-loader .opening-grains { display: flex; gap: .5rem; margin: .8rem 0; }
+#image-loader .opening-grains i {
+  width: .52rem;
+  height: 1.35rem;
+  background: #dcc38c;
+  border-radius: 85% 12%;
+  transform: rotate(30deg);
+  animation: zari-grain-rise 2.4s ease-in-out infinite;
+}
+#image-loader .opening-grains i:nth-child(2) { animation-delay: .2s; }
+#image-loader .opening-grains i:nth-child(3) { animation-delay: .4s; }
+#image-status {
+  max-width: 20ch;
+  margin: 0 0 1rem;
+  color: #fff4da;
+  font: 400 clamp(1.8rem, 5vw, 3.6rem)/1.15 Georgia, serif;
+  text-wrap: balance;
+}
+#image-loader progress { height: .25rem; width: 8rem; }
+@keyframes zari-grain-rise {
+  0%, 65%, 100% { transform: translateY(0) rotate(30deg); }
+  32% { transform: translateY(-.45rem) rotate(45deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #image-loader .opening-grains i { animation: none; }
+}
+</style></head>
 <body><dialog id="image-loader" aria-labelledby="image-status">
   <span class="opening-brand">ZARI</span>
   <span class="opening-grains" aria-hidden="true"><i></i><i></i><i></i></span>
   <p id="image-status" role="status">A journey through India, one grain at a time.</p>
   <progress aria-label="Images loaded"></progress>
   <button type="button" hidden>Retry missing images</button>
-</dialog><script src="image-loader.js"></script><a class="skip-link" href="#main">Skip to content</a><div class="demo-strip">ZARI <span>·</span> Brand concept / illustrative product &amp; facility imagery</div>
+</dialog><script src="image-loader.js?v=welcome-2"></script><a class="skip-link" href="#main">Skip to content</a><div class="demo-strip">ZARI <span>·</span> Brand concept / illustrative product &amp; facility imagery</div>
 <header class="nav" id="nav"><a aria-label="ZARI home" class="brand" href="#home"><svg aria-hidden="true" viewbox="0 0 64 25"><path d="M5 23C25 22 33 6 57 2" fill="none" stroke="currentColor"></path><g fill="currentColor"><ellipse cx="19" cy="15" rx="8" ry="2.4" transform="rotate(-32 19 15)"></ellipse><ellipse cx="28" cy="10" rx="8" ry="2.4" transform="rotate(-42 28 10)"></ellipse><ellipse cx="38" cy="6" rx="8" ry="2.4" transform="rotate(-30 38 6)"></ellipse><ellipse cx="45" cy="11" rx="7" ry="2.4" transform="rotate(-15 45 11)"></ellipse></g></svg><span>ZARI</span></a><nav aria-label="Main navigation" id="mainNav"><a href="#story">Our story</a><a href="#odyssey">The journey</a><a href="#collection">Collection</a><a href="#productGrid">Rice rates</a><a href="#craft">Our craft</a><a href="#taste">At the table</a></nav><button class="btn nav-cta" data-inquiry="Wholesale">Partner with us <span>↗</span></button><button aria-controls="mainNav" aria-expanded="false" aria-label="Toggle menu" class="menu-toggle" id="menuToggle"><i></i><i></i></button></header><div class="reading-progress" id="readingProgress"></div>
 <main id="main">
 <section class="hero" id="home"><div class="hero-art"><img alt="Four proposed ZARI rice packs in rich emerald, burgundy, ivory and blue" src="assets/collection.webp"/><div class="hero-glaze"></div></div><div class="hero-content"><p class="eyebrow"><i></i> The art of fine rice</p><h1><span>Rooted in</span><span>nature.</span><em>Woven with care.</em></h1><p class="hero-desc">From the quiet beauty of a rice field to the warmth of a shared table. Discover a finer way to experience rice.</p><div class="hero-actions"><a class="btn gold" href="#collection">Discover the collection <span>↗</span></a><a class="text-link" href="#odyssey">Follow the journey <span>↓</span></a></div><p class="manufacturer">Manufactured by <strong>Shubh Lakshmi Foods</strong></p></div><div class="hero-index"><span>01 / THE BEGINNING</span><span>SCROLL TO EXPLORE <i></i></span></div></section>
