@@ -1,0 +1,22 @@
+name: Deploy Firebase Hosting
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Prepare website
+        run: |
+          mkdir public
+          cp -R assets index.html styles.css *.js public/
+      - name: Deploy website
+        env:
+          FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
+        run: |
+          test -n "$FIREBASE_TOKEN" || { echo 'Missing FIREBASE_TOKEN repository secret'; exit 1; }
+          npx --yes firebase-tools@14.22.0 deploy --only hosting --project zari-rice --non-interactive
