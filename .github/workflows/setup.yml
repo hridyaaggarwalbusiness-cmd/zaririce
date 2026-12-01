@@ -1,0 +1,17 @@
+name: Set up ZARI business services
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --prefix "$RUNNER_TEMP/zari-tools" firebase-tools@14.22.0 --no-audit --no-fund
+      - run: NODE_PATH="$RUNNER_TEMP/zari-tools/node_modules" node scripts/provision.cjs
+        env:
+          FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}

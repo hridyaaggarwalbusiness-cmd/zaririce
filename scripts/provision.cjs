@@ -1,0 +1,36 @@
+const {getAccessToken} = require('firebase-tools/lib/auth');
+const project = 'zari-rice';
+const dbName = 'zari-rice-default-rtdb';
+const adminSite = 'zari-rice-admin';
+async function main() {
+  const {access_token} = await getAccessToken(process.env.FIREBASE_TOKEN, []);
+  async function api(url, method='GET', body, allowed=[]) {
+    const res = await fetch(url, {method, headers:{Authorization:'Bearer '+access_token,'Content-Type':'application/json'}, body:body && JSON.stringify(body)});
+    if (!res.ok && !allowed.includes(res.status)) {
+      const error = await res.json().catch(()=>({}));
+      throw new Error(method+' '+new URL(url).pathname+' '+res.status+' '+(error.error?.message || ''));
+    }
+    return {status:res.status, data:await res.json().catch(()=>null)};
+  }
+  const sites = 'https://firebasehosting.googleapis.com/v1beta1/projects/'+project+'/sites';
+  if ((await api(sites+'/'+adminSite,'GET',null,[404])).status===404) await api(sites+'?siteId='+adminSite,'POST',{});
+  console.log('Admin Hosting site ready');
+  const usage='https://serviceusage.googleapis.com/v1/projects/1714834902/services/';
+  for(const name of ['firebasedatabase.googleapis.com','identitytoolkit.googleapis.com']){
+    if ((await api(usage+name)).data.state!=='ENABLED') {
+      const op=await api(usage+name+':enable','POST',{});
+      while (!(await api('https://serviceusage.googleapis.com/v1/'+op.data.name)).data.done) await new Promise(r=>setTimeout(r,2000));
+    }
+  }
+  const instances='https://firebasedatabase.googleapis.com/v1beta/projects/'+project+'/locations/asia-southeast1/instances';
+  if ((await api(instances+'/'+dbName,'GET',null,[404])).status===404) {
+    await api(instances+'?databaseId='+dbName,'POST',{type:'DEFAULT_DATABASE'});
+  }
+  console.log('Realtime Database ready');
+  const config='https://identitytoolkit.googleapis.com/admin/v2/projects/'+project+'/config';
+  const current=await api(config,'GET',null,[404]);
+  if(current.status===404) await api('https://identitytoolkit.googleapis.com/v2/projects/'+project+'/identityPlatform:initializeAuth','POST',{});
+  await api(config+'?updateMask=signIn.email.enabled,signIn.email.passwordRequired','PATCH',{signIn:{email:{enabled:true,passwordRequired:true}}});
+  console.log('Email sign-in configured');
+}
+main().catch(e=>{console.error(e.message);process.exitCode=1});
