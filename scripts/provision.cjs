@@ -10,7 +10,8 @@ async function main() {
       const error = await res.json().catch(()=>({}));
       throw new Error(method+' '+new URL(url).pathname+' '+res.status+' '+(error.error?.message || ''));
     }
-    return {status:res.status, data:await res.json().catch(()=>null)};
+    const text=await res.text();
+    return {status:res.status, data:text ? require('json5').parse(text) : null};
   }
   const sites = 'https://firebasehosting.googleapis.com/v1beta1/projects/'+project+'/sites';
   if ((await api(sites+'/'+adminSite,'GET',null,[404])).status===404) await api(sites+'?siteId='+adminSite,'POST',{});
