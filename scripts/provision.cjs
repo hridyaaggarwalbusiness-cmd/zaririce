@@ -35,15 +35,17 @@ async function main() {
   const additions = require('../business-rules.json');
   await api(rulesUrl,'PUT',{rules:{...existing.rules,...additions}});
   console.log('Business database rules installed');
-  if (process.env.ZARI_ADMIN_EMAIL) {
-    await api(db+'/zariAccess/ownerEmail.json','PUT',process.env.ZARI_ADMIN_EMAIL.trim().toLowerCase());
-    console.log('Administrator mailbox assigned');
+  let owner = process.env.ZARI_ADMIN_EMAIL;
+  if (!owner && !(await api(db+'/zariAccess/ownerEmail.json')).data) {
+    const policy = await api('https://cloudresourcemanager.googleapis.com/v1/projects/'+project+':getIamPolicy','POST',{});
+    const owners = policy.data.bindings.filter(b=>b.role==='roles/owner' && !b.condition).flatMap(b=>b.members).filter(m=>m.startsWith('user:'));
+    if (owners.length===1) owner=owners[0].slice(5);
   }
-  const config='https://identitytoolkit.googleapis.com/admin/v2/projects/'+project+'/config';
-  if ((await api(config,'GET',null,[404])).status===404) {
-    await api('https://www.googleapis.com/identitytoolkit/v3/relyingparty/setProjectConfig','POST',{delegatedProjectNumber:'1714834902',allowPasswordUser:true});
+  if (owner) {
+    await api(db+'/zariAccess/ownerEmail.json','PUT',owner.trim().toLowerCase());
+    console.log('Verified mailbox access restricted to the designated project owner');
+  } else {
+    console.log('Existing access policy retained. Set ZARI_ADMIN_EMAIL to designate a different mailbox.');
   }
-  await api(config+'?updateMask=signIn.email.enabled,signIn.email.passwordRequired','PATCH',{signIn:{email:{enabled:true,passwordRequired:true}}});
-  console.log('Email sign-in configured');
 }
 main().catch(e=>{console.error(e.message);process.exitCode=1});

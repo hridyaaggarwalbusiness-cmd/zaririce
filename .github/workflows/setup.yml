@@ -16,3 +16,7 @@ jobs:
         env:
           FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
           ZARI_ADMIN_EMAIL: ${{ secrets.ZARI_ADMIN_EMAIL }}
+      - name: Enable standard Firebase email sign-in
+        run: npx --yes firebase-tools@15.37.0 deploy --only auth --project zari-rice --non-interactive
+        env:
+          FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}

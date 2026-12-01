@@ -56,5 +56,10 @@
         }
       ]
     }
-  ]
+  ],
+  "auth": {
+    "providers": {
+      "emailPassword": true
+    }
+  }
 }
