@@ -6,14 +6,19 @@ let auth, rows = [], rateTag;
 const notify = message => { el('notice').textContent = message; };
 const node = (tag,text) => Object.assign(document.createElement(tag), {textContent:text});
 const token = () => auth.currentUser.getIdToken();
+function followUpDue(row) {
+  const now=new Date();
+  const today=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
+  return row.followUp && row.followUp<=today && !['Won','Closed'].includes(row.stage);
+}
 function visibleRows() {
   const query = el('search').value.toLowerCase().trim();
-  return rows.filter(row => (!el('stageFilter').value || row.stage === el('stageFilter').value) &&
+  return rows.filter(row => (!el('due').checked || followUpDue(row)) && (!el('stageFilter').value || row.stage === el('stageFilter').value) &&
     [row.name,row.company,row.region,row.email,row.product].join(' ').toLowerCase().includes(query));
 }
 function render() {
   el('metrics').replaceChildren();
-  for (const [name,count] of [['Total inquiries',rows.length],['Awaiting contact',rows.filter(x=>x.stage==='New').length],['Quotes sent',rows.filter(x=>x.stage==='Quoted').length],['Won',rows.filter(x=>x.stage==='Won').length]]) {
+  for (const [name,count] of [['Total inquiries',rows.length],['Due follow-ups',rows.filter(followUpDue).length],['Awaiting contact',rows.filter(x=>x.stage==='New').length],['Quotes sent',rows.filter(x=>x.stage==='Quoted').length],['Won',rows.filter(x=>x.stage==='Won').length]]) {
     const card = node('article',name); card.append(node('strong',count)); el('metrics').append(card);
   }
   const list = el('list');list.replaceChildren();
@@ -29,7 +34,15 @@ function render() {
       try {await ZariBusiness.write('inquiries/'+row.id+'/stage',select.value,await token());row.stage=select.value;render();notify('Sales stage saved.');}
       catch(e){notify(e.message);select.value=row.stage;select.disabled=false;}
     };
-    label.append(select);item.append(label);list.append(item);
+    label.append(select);item.append(label);
+    const followLabel=node('label','Follow-up date'),date=document.createElement('input');
+    date.type='date';date.value=row.followUp || '';
+    date.onchange=async()=>{
+      date.disabled=true;
+      try{await ZariBusiness.write('inquiries/'+row.id+'/followUp',date.value || null,await token());row.followUp=date.value;render();notify('Follow-up updated.');}
+      catch(e){notify(e.message);date.value=row.followUp || '';date.disabled=false;}
+    };
+    followLabel.append(date);item.append(followLabel);list.append(item);
   }
   if(!list.children.length)list.append(node('p',rows.length?'No inquiries match these filters.':'New customer inquiries will appear here.'));
 }
@@ -52,7 +65,7 @@ el('export').onclick=()=>{
   const link=document.createElement('a');link.href=url;link.download='zari-inquiries.csv';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 };
 for(const stage of stages)el('stageFilter').add(new Option(stage,stage));
-el('search').oninput=render;el('stageFilter').onchange=render;
+el('search').oninput=render;el('stageFilter').onchange=render;el('due').onchange=render;
 for(const p of products){
   const label=node('label',p.name),input=document.createElement('input');input.id='price-'+p.id;input.type='number';input.min='.01';input.max='100000';input.step='.01';input.required=true;label.append(input);el('rates').append(label);
 }

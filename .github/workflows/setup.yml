@@ -1,5 +1,11 @@
 name: Set up ZARI business services
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      staff:
+        description: 'Authorized staff mailboxes, comma separated. Omit to retain existing staff.'
+        required: false
+        type: string
 permissions:
   contents: read
 jobs:
@@ -19,7 +25,6 @@ jobs:
       - run: NODE_PATH="$RUNNER_TEMP/zari-tools/node_modules" node scripts/provision.cjs
         env:
           FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
-          ZARI_ADMIN_EMAIL: ${{ secrets.ZARI_ADMIN_EMAIL }}
       - run: NODE_PATH="$RUNNER_TEMP/zari-tools/node_modules" node scripts/check-business.cjs
         env:
           FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}

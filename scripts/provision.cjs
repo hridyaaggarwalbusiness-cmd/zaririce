@@ -35,28 +35,24 @@ async function main() {
   const additions = require('../business-rules.json');
   await api(rulesUrl,'PUT',{rules:{...existing.rules,...additions}});
   console.log('Business database rules installed');
-  let owner = process.env.ZARI_ADMIN_EMAIL || (await api(db+'/zariAccess/ownerEmail.json')).data;
-  if (!owner) {
-    const policy = await api('https://cloudresourcemanager.googleapis.com/v1/projects/'+project+':getIamPolicy','POST',{});
-    const owners = policy.data.bindings.filter(b=>b.role==='roles/owner' && !b.condition).flatMap(b=>b.members).filter(m=>m.startsWith('user:'));
-    if (owners.length===1) owner=owners[0].slice(5);
-  }
-  if (owner) {
-    owner=owner.trim().toLowerCase();
-    const accounts='https://identitytoolkit.googleapis.com/v1/projects/'+project+'/accounts';
-    const found=await api(accounts+':lookup','POST',{email:[owner]});
+  const event=JSON.parse(require('node:fs').readFileSync(process.env.GITHUB_EVENT_PATH,'utf8'));
+  const emails=(event.inputs?.staff || '').split(',').map(e=>e.trim().toLowerCase()).filter(Boolean);
+  if (!emails.length) return;
+  const known=(await api(db+'/zariAccess/staff.json')).data || {};
+  const staff={};
+  const accounts='https://identitytoolkit.googleapis.com/v1/projects/'+project+'/accounts';
+  for(const email of new Set(emails)) {
+    const found=await api(accounts+':lookup','POST',{email:[email]});
     let account=found.data.users?.[0];
-    const assignedUid=(await api(db+'/zariAccess/ownerUid.json')).data;
-    if (!account) {
-      account=(await api(accounts,'POST',{email:owner,password:require('node:crypto').randomBytes(48).toString('base64url')})).data;
-    } else if(!account.emailVerified && account.localId!==assignedUid) {
-      throw new Error('Existing unverified owner account: verify mailbox ownership before assigning staff access.');
+    if(!account){
+      account=(await api(accounts,'POST',{email,password:require('node:crypto').randomBytes(48).toString('base64url')})).data;
+    } else if(!account.emailVerified && known[account.localId]!==email){
+      throw new Error('Existing unverified account: verify its mailbox before assigning staff access.');
     }
-    await api(db+'/zariAccess/ownerUid.json','PUT',account.localId);
-    await api(db+'/zariAccess/ownerEmail.json','PUT',owner.trim().toLowerCase());
-    console.log('Verified mailbox access restricted to the designated project owner');
-  } else {
-    console.log('Existing access policy retained. Set ZARI_ADMIN_EMAIL to designate a different mailbox.');
+    staff[account.localId]=email;
   }
+  await api(db+'/zariAccess.json','PATCH',{staff,ownerUid:null,ownerEmail:null});
+  console.log('Provisioned '+Object.keys(staff).length+' designated staff accounts');
+
 }
 main().catch(e=>{console.error(e.message);process.exitCode=1});
