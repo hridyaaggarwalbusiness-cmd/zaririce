@@ -12,7 +12,9 @@ jobs:
           node-version: '22'
       - name: Prepare website
         run: |
-          mkdir public
+          mkdir public admin-public
+          cp -R admin/. admin-public/
+          cp data.js business.js admin-public/
           cp -R assets index.html styles.css *.js public/
       - name: Deploy website
         env:

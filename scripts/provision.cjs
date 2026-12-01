@@ -40,6 +40,9 @@ async function main() {
     console.log('Administrator mailbox assigned');
   }
   const config='https://identitytoolkit.googleapis.com/admin/v2/projects/'+project+'/config';
+  if ((await api(config,'GET',null,[404])).status===404) {
+    await api('https://www.googleapis.com/identitytoolkit/v3/relyingparty/setProjectConfig','POST',{delegatedProjectNumber:'1714834902',allowPasswordUser:true});
+  }
   await api(config+'?updateMask=signIn.email.enabled,signIn.email.passwordRequired','PATCH',{signIn:{email:{enabled:true,passwordRequired:true}}});
   console.log('Email sign-in configured');
 }
