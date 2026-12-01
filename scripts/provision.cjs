@@ -27,9 +27,18 @@ async function main() {
     await api(instances+'?databaseId='+dbName,'POST',{type:'DEFAULT_DATABASE'});
   }
   console.log('Realtime Database ready');
+  const db = 'https://'+dbName+'.asia-southeast1.firebasedatabase.app';
+  const rulesUrl = db+'/.settings/rules.json';
+  const existing = (await api(rulesUrl)).data;
+  if (existing.rules['.read'] || existing.rules['.write']) throw new Error('Review existing root permissions before installing private inquiry rules');
+  const additions = require('../business-rules.json');
+  await api(rulesUrl,'PUT',{rules:{...existing.rules,...additions}});
+  console.log('Business database rules installed');
+  if (process.env.ZARI_ADMIN_EMAIL) {
+    await api(db+'/zariAccess/ownerEmail.json','PUT',process.env.ZARI_ADMIN_EMAIL.trim().toLowerCase());
+    console.log('Administrator mailbox assigned');
+  }
   const config='https://identitytoolkit.googleapis.com/admin/v2/projects/'+project+'/config';
-  const current=await api(config,'GET',null,[404]);
-  if(current.status===404) await api('https://identitytoolkit.googleapis.com/v2/projects/'+project+'/identityPlatform:initializeAuth','POST',{});
   await api(config+'?updateMask=signIn.email.enabled,signIn.email.passwordRequired','PATCH',{signIn:{email:{enabled:true,passwordRequired:true}}});
   console.log('Email sign-in configured');
 }

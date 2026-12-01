@@ -1,0 +1,71 @@
+{
+  "zariBusiness": {
+    "rates": {
+      ".read": true,
+      ".write": "auth != null && auth.token.email_verified == true && root.child('zariAccess/ownerEmail').isString() && auth.token.email == root.child('zariAccess/ownerEmail').val()",
+      ".validate": "newData.hasChildren(['royal','signature','pearl','classic'])",
+      "royal": {
+        ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= 100000"
+      },
+      "signature": {
+        ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= 100000"
+      },
+      "pearl": {
+        ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= 100000"
+      },
+      "classic": {
+        ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= 100000"
+      },
+      "$other": {
+        ".validate": false
+      }
+    },
+    "inquiries": {
+      ".read": "auth != null && auth.token.email_verified == true && root.child('zariAccess/ownerEmail').isString() && auth.token.email == root.child('zariAccess/ownerEmail').val()",
+      ".indexOn": [
+        "createdAt"
+      ],
+      "$id": {
+        "name": {
+          ".validate": "newData.isString() && newData.val().length <= 100 && newData.val().length > 0"
+        },
+        "email": {
+          ".validate": "newData.isString() && newData.val().length <= 254 && newData.val().length > 0"
+        },
+        "company": {
+          ".validate": "newData.isString() && newData.val().length <= 150"
+        },
+        "region": {
+          ".validate": "newData.isString() && newData.val().length <= 150"
+        },
+        "quantity": {
+          ".validate": "newData.isString() && newData.val().length <= 100"
+        },
+        "message": {
+          ".validate": "newData.isString() && newData.val().length <= 1500"
+        },
+        "type": {
+          ".validate": "newData.val() == 'Wholesale' || newData.val() == 'Distribution' || newData.val() == 'Samples' || newData.val() == 'General inquiry'"
+        },
+        "product": {
+          ".validate": "newData.val() == 'Not specified' || newData.val() == 'Royal Basmati' || newData.val() == 'Signature Basmati' || newData.val() == 'Pearl Select' || newData.val() == 'Classic Rice'"
+        },
+        "pack": {
+          ".validate": "newData.val() == 'Not sure' || newData.val() == '1 kg' || newData.val() == '5 kg' || newData.val() == '10 kg' || newData.val() == '25 kg'"
+        },
+        "stage": {
+          ".validate": "newData.val() == 'New' || newData.val() == 'Contacted' || newData.val() == 'Quoted' || newData.val() == 'Won' || newData.val() == 'Closed'",
+          ".write": "auth != null && auth.token.email_verified == true && root.child('zariAccess/ownerEmail').isString() && auth.token.email == root.child('zariAccess/ownerEmail').val() && newData.exists()"
+        },
+        "createdAt": {
+          ".validate": "newData.isNumber() && ((!data.exists() && newData.val() == now) || newData.val() == data.val())"
+        },
+        ".validate": "newData.hasChildren([\"name\", \"email\", \"company\", \"region\", \"quantity\", \"message\", \"type\", \"product\", \"pack\", \"stage\", \"createdAt\"])",
+        ".write": "(!data.exists() && newData.exists() && newData.child('stage').val() == 'New' && $id.matches(/^[a-zA-Z0-9-]{20,40}$/))",
+        "$other": {
+          ".validate": false
+        }
+      }
+    }
+  }
+}

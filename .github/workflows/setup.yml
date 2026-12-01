@@ -15,3 +15,4 @@ jobs:
       - run: NODE_PATH="$RUNNER_TEMP/zari-tools/node_modules" node scripts/provision.cjs
         env:
           FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
+          ZARI_ADMIN_EMAIL: ${{ secrets.ZARI_ADMIN_EMAIL }}
