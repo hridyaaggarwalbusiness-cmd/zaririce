@@ -35,13 +35,24 @@ async function main() {
   const additions = require('../business-rules.json');
   await api(rulesUrl,'PUT',{rules:{...existing.rules,...additions}});
   console.log('Business database rules installed');
-  let owner = process.env.ZARI_ADMIN_EMAIL;
-  if (!owner && !(await api(db+'/zariAccess/ownerEmail.json')).data) {
+  let owner = process.env.ZARI_ADMIN_EMAIL || (await api(db+'/zariAccess/ownerEmail.json')).data;
+  if (!owner) {
     const policy = await api('https://cloudresourcemanager.googleapis.com/v1/projects/'+project+':getIamPolicy','POST',{});
     const owners = policy.data.bindings.filter(b=>b.role==='roles/owner' && !b.condition).flatMap(b=>b.members).filter(m=>m.startsWith('user:'));
     if (owners.length===1) owner=owners[0].slice(5);
   }
   if (owner) {
+    owner=owner.trim().toLowerCase();
+    const accounts='https://identitytoolkit.googleapis.com/v1/projects/'+project+'/accounts';
+    const found=await api(accounts+':lookup','POST',{email:[owner]});
+    let account=found.data.users?.[0];
+    const assignedUid=(await api(db+'/zariAccess/ownerUid.json')).data;
+    if (!account) {
+      account=(await api(accounts,'POST',{email:owner,password:require('node:crypto').randomBytes(48).toString('base64url')})).data;
+    } else if(!account.emailVerified && account.localId!==assignedUid) {
+      throw new Error('Existing unverified owner account: verify mailbox ownership before assigning staff access.');
+    }
+    await api(db+'/zariAccess/ownerUid.json','PUT',account.localId);
     await api(db+'/zariAccess/ownerEmail.json','PUT',owner.trim().toLowerCase());
     console.log('Verified mailbox access restricted to the designated project owner');
   } else {

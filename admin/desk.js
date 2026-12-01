@@ -74,16 +74,16 @@ async function start(){
   firebase.initializeApp(config);auth=firebase.auth();
   await auth.setPersistence(firebase.auth.Auth.Persistence.SESSION);
   el('login').onsubmit=e=>{e.preventDefault();auth.signInWithEmailAndPassword(el('email').value.trim(),el('password').value).catch(()=>notify('Check your email and password, then try again.'));};
-  el('register').onclick=async()=>{
-    if(!el('login').reportValidity())return;
-    try{const result=await auth.createUserWithEmailAndPassword(el('email').value.trim(),el('password').value);await result.user.sendEmailVerification();await auth.signOut();notify('Check your inbox to verify your email, then sign in.');}catch(e){notify(e.message);}
-  };
   el('reset').onclick=async()=>{if(!el('email').reportValidity())return;try{await auth.sendPasswordResetEmail(el('email').value.trim());notify('Check your inbox for password reset instructions.');}catch(e){notify(e.message);}};
   el('logout').onclick=()=>auth.signOut();
   auth.onAuthStateChanged(async user=>{
     el('logout').hidden=!user;el('desk').hidden=true;el('gate').hidden=false;rows=[];render();
     if(!user)return;
-    if(!user.emailVerified){notify('Verify your email before signing in.');return;}
+    if(!user.emailVerified){
+      try{await user.sendEmailVerification();notify('Check your inbox for the verification link, then sign in again.');}
+      catch{notify('Email verification is required. Use Set or reset password to verify mailbox ownership.');}
+      await auth.signOut();return;
+    }
     try{await refresh();}catch(e){notify(e.message);}
   });
 }

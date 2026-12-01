@@ -12,11 +12,14 @@ jobs:
         with:
           node-version: '22'
       - run: npm install --prefix "$RUNNER_TEMP/zari-tools" firebase-tools@14.22.0 json5@2.2.3 --no-audit --no-fund
+      - name: Enable standard Firebase email sign-in
+        run: npx --yes firebase-tools@15.37.0 deploy --only auth --project zari-rice --non-interactive
+        env:
+          FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
       - run: NODE_PATH="$RUNNER_TEMP/zari-tools/node_modules" node scripts/provision.cjs
         env:
           FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
           ZARI_ADMIN_EMAIL: ${{ secrets.ZARI_ADMIN_EMAIL }}
-      - name: Enable standard Firebase email sign-in
-        run: npx --yes firebase-tools@15.37.0 deploy --only auth --project zari-rice --non-interactive
+      - run: NODE_PATH="$RUNNER_TEMP/zari-tools/node_modules" node scripts/check-business.cjs
         env:
           FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}

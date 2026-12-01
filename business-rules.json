@@ -2,7 +2,7 @@
   "zariBusiness": {
     "rates": {
       ".read": true,
-      ".write": "auth != null && auth.token.email_verified == true && root.child('zariAccess/ownerEmail').isString() && auth.token.email == root.child('zariAccess/ownerEmail').val()",
+      ".write": "auth != null && auth.uid == root.child('zariAccess/ownerUid').val() && auth.token.email_verified == true && root.child('zariAccess/ownerEmail').isString() && auth.token.email == root.child('zariAccess/ownerEmail').val()",
       ".validate": "newData.hasChildren(['royal','signature','pearl','classic'])",
       "royal": {
         ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= 100000"
@@ -21,7 +21,7 @@
       }
     },
     "inquiries": {
-      ".read": "auth != null && auth.token.email_verified == true && root.child('zariAccess/ownerEmail').isString() && auth.token.email == root.child('zariAccess/ownerEmail').val()",
+      ".read": "auth != null && auth.uid == root.child('zariAccess/ownerUid').val() && auth.token.email_verified == true && root.child('zariAccess/ownerEmail').isString() && auth.token.email == root.child('zariAccess/ownerEmail').val()",
       ".indexOn": [
         "createdAt"
       ],
@@ -55,7 +55,7 @@
         },
         "stage": {
           ".validate": "newData.val() == 'New' || newData.val() == 'Contacted' || newData.val() == 'Quoted' || newData.val() == 'Won' || newData.val() == 'Closed'",
-          ".write": "auth != null && auth.token.email_verified == true && root.child('zariAccess/ownerEmail').isString() && auth.token.email == root.child('zariAccess/ownerEmail').val() && newData.exists()"
+          ".write": "auth != null && auth.uid == root.child('zariAccess/ownerUid').val() && auth.token.email_verified == true && root.child('zariAccess/ownerEmail').isString() && auth.token.email == root.child('zariAccess/ownerEmail').val() && newData.exists()"
         },
         "createdAt": {
           ".validate": "newData.isNumber() && ((!data.exists() && newData.val() == now) || newData.val() == data.val())"
