@@ -24,7 +24,13 @@ function render() {
   const list = el('list');list.replaceChildren();
   for (const row of visibleRows()) {
     const item=document.createElement('details');
-    item.append(node('summary',[row.company || row.name,row.type,row.stage].join(' · ')));
+    const summary=document.createElement('summary');
+    const buyer=node('strong',row.company || row.name);
+    buyer.append(node('small',row.company ? row.name : row.region));
+    const stage=node('span',row.stage);
+    stage.className='stage stage-'+row.stage.toLowerCase();
+    summary.append(buyer,node('span',row.type),stage,node('span',row.followUp || '—'));
+    item.append(summary);
     item.append(node('p',[new Date(row.createdAt).toLocaleDateString('en-IN'),row.name,row.email,row.region,row.product,row.quantity,row.pack,row.message].filter(Boolean).join('\n')));
     const label=node('label','Sales stage'),select=document.createElement('select');
     for(const stage of stages) select.add(new Option(stage,stage));
@@ -67,7 +73,9 @@ el('export').onclick=()=>{
 for(const stage of stages)el('stageFilter').add(new Option(stage,stage));
 el('search').oninput=render;el('stageFilter').onchange=render;el('due').onchange=render;
 for(const p of products){
-  const label=node('label',p.name),input=document.createElement('input');input.id='price-'+p.id;input.type='number';input.min='.01';input.max='100000';input.step='.01';input.required=true;label.append(input);el('rates').append(label);
+  const label=node('label',p.name),input=document.createElement('input');input.id='price-'+p.id;input.type='number';input.min='.01';input.max='100000';input.step='.01';input.required=true;const photo=document.createElement('img');
+  photo.src='preview/assets/'+p.image;photo.alt='';photo.loading='lazy';
+  label.prepend(photo);label.append(node('small','INR per kg'),input);el('rates').append(label);
 }
 el('pricing').onsubmit=async e=>{
   e.preventDefault();const submit=e.currentTarget.querySelector('button');submit.disabled=true;
@@ -80,7 +88,7 @@ el('pricing').onsubmit=async e=>{
     await refresh();notify('Rates published to the storefront.');
   }catch(error){notify(error.message);}finally{submit.disabled=false;}
 };
-document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(t=>{const active=t===b;t.setAttribute('aria-pressed',active);el(t.dataset.tab).hidden=!active;});});
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{el('workspace-title').textContent=b.dataset.tab==='pipeline'?'Inquiry pipeline':'Catalogue pricing';document.querySelectorAll('[data-tab]').forEach(t=>{const active=t===b;t.setAttribute('aria-pressed',active);el(t.dataset.tab).hidden=!active;});});
 el('refresh').onclick=()=>refresh().catch(e=>notify(e.message));
 async function start(){
   const config=await (await fetch('/__/firebase/init.json')).json();

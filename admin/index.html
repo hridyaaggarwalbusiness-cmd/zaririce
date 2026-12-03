@@ -1,10 +1,31 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>ZARI · Mill desk</title><link rel="stylesheet" href="desk.css"></head>
-<body><header><strong>Z A R I</strong><span>Mill desk</span><a href="https://zari-rice.web.app">Visit storefront ↗</a><button id="logout" hidden>Sign out</button></header>
-<main><section id="gate"><div class="cover"><div><small>ZARI RICE</small><h1>Mill desk</h1></div></div><form id="login"><h2>Staff sign-in</h2><p>Manage wholesale inquiries and publish catalogue rates.</p><label>Work email<input id="email" type="email" required autocomplete="username"></label><label>Password<input id="password" type="password" required minlength="6" autocomplete="current-password"></label><button>Sign in</button><div class="links"><button type="button" id="reset">Set or reset password</button></div></form></section>
-<section id="desk" hidden><div class="title"><div><small>SALES OPERATIONS</small><h1>Business overview</h1></div><button id="open-editor">Edit website images</button><button id="refresh">Refresh</button></div><div id="metrics"></div>
-<nav><button aria-pressed="true" data-tab="pipeline">Inquiry pipeline</button><button aria-pressed="false" data-tab="catalogue">Catalogue pricing</button></nav>
-<section id="pipeline"><div class="title"><h2>Buyer inquiries</h2><button id="export">Export CSV</button></div><div class="tools"><input id="search" aria-label="Search inquiries" placeholder="Search buyer, company or region"><select id="stageFilter" aria-label="Filter by stage"><option value="">All stages</option></select></div><label class="due-filter"><input id="due" type="checkbox"> Follow-ups due</label><div id="list"></div></section>
-<section id="catalogue" hidden><h2>Catalogue pricing</h2><p>Publish indicative prices in rupees per kilogram to the storefront and its estimate calculator.</p><form id="pricing"><div id="rates"></div><button>Publish rates</button></form></section></section><p id="notice" role="status"></p></main>
+<body>
+<header><a class="wordmark" href="./" aria-label="ZARI Mill Desk home">ZARI</a><span>Mill Desk</span><div class="header-actions"><a href="https://zari-rice.web.app">View storefront ↗</a><button id="logout" hidden>Sign out</button></div></header>
+<main>
+<section id="gate">
+  <div class="cover"><div><small>SHUBH LAKSHMI FOODS</small><h1>Mill operations</h1></div></div>
+  <form id="login"><small>ZARI MILL DESK</small><h2>Staff sign-in</h2><p>Access buyer inquiries, catalogue pricing and storefront images.</p>
+    <label>Work email<input id="email" type="email" required autocomplete="username"></label>
+    <label>Password<input id="password" type="password" required minlength="6" autocomplete="current-password"></label>
+    <button>Sign in</button><div class="links"><button type="button" id="reset">Set or reset password</button></div>
+  </form>
+</section>
+<section id="desk" hidden>
+  <aside class="rail"><small>WORKSPACE</small><nav aria-label="Workspace navigation">
+    <button aria-pressed="true" data-tab="pipeline"><i aria-hidden="true">▤</i>Inquiry pipeline</button>
+    <button aria-pressed="false" data-tab="catalogue"><i aria-hidden="true">₹</i>Catalogue pricing</button>
+    <button id="open-editor"><i aria-hidden="true">✎</i>Edit website images</button>
+  </nav></aside>
+  <div class="workspace"><div class="title"><div><small>SALES OPERATIONS</small><h1 id="workspace-title">Inquiry pipeline</h1></div><button id="refresh">Refresh</button></div>
+  <div id="metrics"></div>
+  <section id="pipeline" class="panel"><div class="title"><h2>Buyer inquiries</h2><button id="export">Export CSV</button></div>
+    <div class="tools"><input id="search" type="search" aria-label="Search inquiries" placeholder="Search buyer, company or region"><select id="stageFilter" aria-label="Filter by stage"><option value="">All stages</option></select><label class="due-filter"><input id="due" type="checkbox"> Follow-ups due</label></div>
+    <div class="column-head" aria-hidden="true"><span>Buyer / company</span><span>Inquiry type</span><span>Sales stage</span><span>Follow-up</span></div>
+    <div id="list"></div>
+  </section>
+  <section id="catalogue" class="panel" hidden><h2>Catalogue pricing</h2><p>Publish indicative prices in rupees per kilogram to the storefront and its estimate calculator.</p><form id="pricing"><div id="rates"></div><button>Publish rates</button></form></section>
+  </div>
+</section><p id="notice" role="status"></p></main>
 <dialog id="editor"><div class="editor-bar"><strong>Website images</strong><span id="edit-status" role="status"></span><button id="toggle-pins" aria-pressed="true">Edit icons</button><button id="publish-images">Publish changes</button><button id="exit-editor">Close</button></div><iframe title="Interactive storefront preview" id="preview"></iframe></dialog>
 <dialog id="replacement"><form id="replacement-form"><h2>Replace image</h2><p id="placement"></p><img id="candidate" alt="Replacement preview"><label>Image link<input type="url" id="image-link" placeholder="https://…"></label><label>Or choose from gallery<input type="file" id="image-file" accept="image/jpeg,image/png,image/webp,image/avif"></label><p id="image-feedback" role="status"></p><div class="tools"><button type="submit">Apply to preview</button><button type="button" id="restore-image">Restore original</button><button type="button" id="cancel-image">Cancel</button></div></form></dialog>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="business.js"></script><script src="data.js"></script><script src="desk.js"></script><script src="editor.js"></script></body></html>
