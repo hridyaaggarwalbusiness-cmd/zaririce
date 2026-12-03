@@ -76,7 +76,7 @@ const zariImageFiles = [
       retry.hidden = false;
       return;
     }
-    await welcomeShown;
+    await Promise.all([welcomeShown, ZariImages.ready]);
     dialog.close();
   }
 

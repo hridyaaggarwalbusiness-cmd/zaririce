@@ -16,6 +16,7 @@ jobs:
           cp -R admin/. admin-public/
           cp data.js business.js admin-public/
           cp -R assets index.html styles.css *.js public/
+          cp -R public admin-public/preview
       - name: Deploy website
         env:
           FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}

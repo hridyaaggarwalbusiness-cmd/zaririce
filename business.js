@@ -12,5 +12,5 @@ const ZariBusiness = (() => {
   function write(path, data, token) {
     return request(path, {method:'PUT', body:JSON.stringify(data)}, token);
   }
-  return {request, write, ratesURL:base + "rates.json"};
+  return {request, write, imagesURL:base + "images.json", ratesURL:base + "rates.json"};
 })();
