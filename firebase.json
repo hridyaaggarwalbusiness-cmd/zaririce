@@ -59,7 +59,12 @@
   ],
   "auth": {
     "providers": {
-      "emailPassword": true
+      "emailPassword": true,
+      "anonymous": true
     }
+  },
+  "firestore": {
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
   }
 }

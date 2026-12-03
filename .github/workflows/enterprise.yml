@@ -1,0 +1,37 @@
+name: Commercial services
+on:
+  workflow_dispatch:
+    inputs:
+      initialize:
+        description: Initialize enterprise services
+        type: boolean
+        default: false
+  schedule:
+    - cron: '*/10 * * * *'
+permissions:
+  contents: read
+concurrency:
+  group: zari-commercial-worker
+  cancel-in-progress: false
+jobs:
+  work:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --prefix "$RUNNER_TEMP/tools" firebase-tools@15.37.0 json5@2.2.3 --no-audit --no-fund
+      - name: Initialize services and owner
+        if: inputs.initialize
+        env:
+          FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/tools/node_modules"
+          node enterprise/worker.cjs --init
+          "$RUNNER_TEMP/tools/node_modules/.bin/firebase" deploy --only firestore,auth --project zari-rice --non-interactive
+      - name: Process scheduled publications and access requests
+        env:
+          FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
+        run: NODE_PATH="$RUNNER_TEMP/tools/node_modules" node enterprise/worker.cjs

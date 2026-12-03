@@ -1,0 +1,21 @@
+rules_version = '2';
+service cloud.firestore {
+ match /databases/{db}/documents {
+  function content() {
+   return request.auth != null && request.auth.token.email_verified == true &&
+     get(/databases/$(db)/documents/admins/$(request.auth.uid)).data.email == request.auth.token.email &&
+     get(/databases/$(db)/documents/admins/$(request.auth.uid)).data.role in ['Owner','Content Manager'];
+  }
+  match /admins/{id} {allow get: if request.auth != null && request.auth.uid == id;}
+  match /media/{id} {
+   allow get: if resource.data.published == true || content();
+   allow list: if content();
+   allow create: if content() && request.resource.data.published == false && request.resource.data.size <= 8388608 && request.resource.data.size > 0 && request.resource.data.count <= 20 && request.resource.data.mime in ['image/jpeg','image/png','image/webp','application/pdf'];
+   allow update: if content() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['published','alt','caption']);
+   match /chunks/{part} {
+    allow get: if content() || get(/databases/$(db)/documents/media/$(id)).data.published == true;
+    allow create: if content() && get(/databases/$(db)/documents/media/$(id)).data.published == false && request.resource.data.keys().hasOnly(['base64']) && request.resource.data.base64 is string && request.resource.data.base64.size()<=720000;
+   }
+  }
+ }
+}
