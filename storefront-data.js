@@ -25,7 +25,7 @@ window.ZariCMS=(()=>{
    }
   }
  }
- function apply(copy={}){for(const [id,{node}] of slots)node.textContent=copy[id]??originals.get(id);}
+ function apply(copy={}){for(const [id,{node}] of slots)node.textContent=copy[id]||originals.get(id);}
  function appendFooter(v){
   const footer=document.querySelector('#contact .footer-main');if(!footer)return;
   const box=document.createElement('div');

@@ -43,7 +43,8 @@ export async function catalogue(products:Row[],rates:Data,profile:Data,options:D
   pdf.setFont('helvetica','normal');let line=text(p.description||p.summary||'',16,148,178,12);
   line=text('Packaging: '+(p.sizes||[]).join(', '),16,line+3,178,11);
   if(options.prices)line=text(rates[p.id]?'INR '+rates[p.id]+' / kg':'Price on request',16,line,178,11);
-  for(const [label,value] of Object.entries(p.specs||{}))if(typeof value==='string')line=text(label+': '+value,16,line,178,10);
+  const specifications={Variety:p.variety,'Grain length':p.grainLength,'Cooked length':p.cookedLength,Elongation:p.elongation,'Broken percentage':p.brokenPercentage,Moisture:p.moisture,Aroma:p.aroma,Texture:p.texture,Processing:p.processing,Aging:p.aging};
+  for(const [label,value] of Object.entries(specifications))if(value)line=text(label+': '+value,16,line,178,10);
  }
  if(print){pdf.autoPrint();const frame=document.createElement('iframe');frame.title='Printable product catalogue';frame.style.cssText='position:fixed;width:1px;height:1px;bottom:0';const src=URL.createObjectURL(pdf.output('blob'));frame.src=src;document.body.append(frame);setTimeout(()=>{frame.remove();URL.revokeObjectURL(src)},300000)}
  else pdf.save(title.replace(/[^a-z0-9-]+/gi,'-')+'.pdf');
