@@ -47,6 +47,32 @@ async function main(){
   }
   await patch(b+'/staffRequests/'+id,{status:'Completed',completedAt:now});
  }
+ const [inquiries,orders,seo]=await Promise.all([get(b+'/inquiries'),get(b+'/orders'),get(b+'/seoDraft')]);
+ const daily={};
+ function bucket(day){return daily[day] ||= {inquiries:0,orders:0,revenue:0,quantityKg:0};}
+ for(const r of Object.values(inquiries||{}))if(Number.isFinite(r.createdAt))bucket(new Date(r.createdAt+19800000).toISOString().slice(0,10)).inquiries++;
+ for(const r of Object.values(orders||{}))if(r.status==='Confirmed' && /^\d{4}-\d{2}-\d{2}$/.test(r.date)){
+  const row=bucket(r.date);row.orders++;row.revenue+=r.amount;row.quantityKg+=r.quantity*({kg:1,quintal:100,tonne:1000}[r.unit]||1);
+ }
+ const earlier=await get(b+'/businessReports')||{};const changes={};
+ for(const key of new Set([...Object.keys(daily),...Object.keys(earlier)]))if(JSON.stringify(daily[key])!==JSON.stringify(earlier[key]))changes[key]=daily[key]||null;
+ if(Object.keys(changes).length)await patch(b+'/businessReports',changes);
+ const [prefs,members,sent]=await Promise.all([get(b+'/preferences'),get('zariAccess/members'),get('zariRuntime/pushCursor')]);
+ for(const [id,pref] of Object.entries(prefs||{})){
+  if(!pref.push?.enabled || !pref.push.token || !['Owner','Sales Manager'].includes(members?.[id]?.role))continue;
+  const last=sent?.[id]?.at||pref.push.enrolled||now,day=new Date(now+19800000).toISOString().slice(0,10);
+  const fresh=Object.values(inquiries||{}).filter(x=>x.createdAt>last&&x.createdAt<=now).length;
+  const due=sent?.[id]?.day===day?0:Object.values(inquiries||{}).filter(x=>x.followUp && x.followUp<=day && !['Won','Converted','Closed'].includes(x.stage)).length;
+  if(fresh||due){
+   const response=await fetch('https://fcm.googleapis.com/v1/projects/'+project+'/messages:send',{method:'POST',headers:{Authorization:'Bearer '+access_token,'Content-Type':'application/json'},body:JSON.stringify({message:{token:pref.push.token,data:{zariNotice:fresh+' new inquiries · '+due+' follow-ups due'}}})});
+   if(!response.ok){console.warn('Push delivery not confirmed: HTTP '+response.status);continue;}
+  }
+  await patch('zariRuntime/pushCursor/'+id,{at:now,day});
+ }
+ if(seo?.status==='Requested' && process.env.GH_TOKEN){
+  require('node:child_process').execFileSync('gh',['workflow','run','firebase.yml','--ref','main'],{stdio:'inherit'});
+  await patch(b+'/seoDraft',{status:'Build queued'});
+ }
  console.log('Business worker completed.');
 }
 main().catch(e=>{console.error(e.message);process.exitCode=1});

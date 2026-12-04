@@ -10,6 +10,7 @@ on:
     - cron: '*/10 * * * *'
 permissions:
   contents: read
+  actions: write
 concurrency:
   group: zari-commercial-worker
   cancel-in-progress: false
@@ -34,4 +35,5 @@ jobs:
       - name: Process scheduled publications and access requests
         env:
           FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
         run: NODE_PATH="$RUNNER_TEMP/tools/node_modules" node enterprise/worker.cjs

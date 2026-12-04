@@ -12,15 +12,25 @@ jobs:
           node-version: '22'
       - run: npm ci --prefix console --no-audit --no-fund
       - run: npm run build --prefix console
+        env:
+          VITE_FCM_VAPID_KEY: ${{ vars.VITE_FCM_VAPID_KEY }}
       - name: Prepare website
         run: |
           mkdir public admin-public
           cp -R console/dist/. admin-public/
           cp -R assets index.html styles.css *.js public/
           cp -R public admin-public/preview
+      - name: Prepare crawler-visible metadata
+        env:
+          FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
+        run: |
+          npm install --prefix "$RUNNER_TEMP/tools" firebase-tools@14.22.0 --no-audit --no-fund
+          NODE_PATH="$RUNNER_TEMP/tools/node_modules" node enterprise/seo.cjs
       - name: Deploy website
         env:
           FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
         run: |
           test -n "$FIREBASE_TOKEN" || { echo 'Missing FIREBASE_TOKEN repository secret'; exit 1; }
-          npx --yes firebase-tools@14.22.0 deploy --only hosting --project zari-rice --non-interactive
+          "$RUNNER_TEMP/tools/node_modules/.bin/firebase" deploy --only hosting --project zari-rice --non-interactive
+          export RELEASE_REQUEST="$(jq -r .requestId "$RUNNER_TEMP/zari-seo-release.json")"
+          NODE_PATH="$RUNNER_TEMP/tools/node_modules" node enterprise/seo.cjs --confirm

@@ -1,0 +1,1 @@
+{"database":{"rules":"enterprise/emulator.rules.json"},"firestore":{"rules":"firestore.rules"},"emulators":{"auth":{"port":9099},"database":{"port":9000},"firestore":{"port":8088},"ui":{"enabled":false},"hub":{"port":4400},"singleProjectMode":true}}

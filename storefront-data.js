@@ -41,10 +41,14 @@ window.ZariCMS=(()=>{
    const d=window.ZARI_DATA;
    for(const k of ['products','recipes','finder']){
     const values=Object.entries(v[k]||{}).filter(([id])=>/^[a-zA-Z0-9_-]+$/.test(id)).map(([id,x])=>({...x,id})).sort((a,b)=>a.order-b.order);
-    for(const x of values){if(x.image?.startsWith('media:')){try{x.image=await media(x.image.slice(6))}catch{x.image='paddy.webp'}}}
+    for(const x of values){
+     if(k==='products')x.sizes=Array.isArray(x.sizes)?x.sizes:[];
+     if(k==='recipes'){x.steps=Array.isArray(x.steps)?x.steps:[];x.ingredients=(Array.isArray(x.ingredients)?x.ingredients:[]).filter(v=>Array.isArray(v)&&Number.isFinite(Number(v[1])));x.servings=Math.max(1,Number(x.servings)||4);}
+     if(x.product && !/^[a-zA-Z0-9_-]+$/.test(x.product))x.product='';
+     if(x.image?.startsWith('media:')){try{x.image=await media(x.image.slice(6))}catch{x.image='paddy.webp'}}}
     d[k]=values;
    }
-   d.finder=d.finder.filter(f=>d.products.some(p=>p.id===f.product));
+   d.finder=d.finder.filter(f=>d.products.some(p=>p.id===f.product&&p.recommendation!==false));
    apply(v.copy);appendFooter(v);
  })().catch(()=>{});
  return {media,slots,originals,apply,ready};

@@ -1,6 +1,6 @@
 import {initializeApp} from 'firebase/app';
-import {getAuth,browserSessionPersistence,setPersistence,type User} from 'firebase/auth';
-import {getDatabase,ref,get,update,query,orderByKey,limitToLast,serverTimestamp,onValue} from 'firebase/database';
+import {connectAuthEmulator,getAuth,browserSessionPersistence,setPersistence,type User} from 'firebase/auth';
+import {connectDatabaseEmulator,getDatabase,ref,get,update,query,orderByKey,limitToLast,serverTimestamp,onValue} from 'firebase/database';
 export type Data=Record<string,any>;
 export type Row=Data & {id:string};
 export type Role='Owner'|'Content Manager'|'Sales Manager'|'Analytics Viewer';
@@ -9,10 +9,12 @@ export type Page=typeof pages[number];
 export const permitted=(role:Role,p:Page)=>role==='Owner'||['Dashboard','Notifications'].includes(p)||(role==='Sales Manager'&&['Business Inquiries','Quotations','Revenue Tracker','Analytics'].includes(p))||(role==='Content Manager'&&['Live Rice Rates','Products','Website Editor','Recipes & Recommendations'].includes(p))||(role==='Analytics Viewer'&&p==='Analytics');
 const databaseURL='https://zari-rice-default-rtdb.asia-southeast1.firebasedatabase.app';
 export const services=(async()=>{
- const response=await fetch('/__/firebase/init.json');if(!response.ok)throw Error('Cannot load Firebase configuration.');
- const app=initializeApp({...await response.json(),databaseURL});const auth=getAuth(app);
+ const local=import.meta.env.DEV&&import.meta.env.VITE_USE_EMULATORS==='true'&&['127.0.0.1','localhost'].includes(location.hostname);
+ const config=local?{apiKey:'local-demo',projectId:'demo-zari',authDomain:'demo-zari.firebaseapp.com',databaseURL:'https://demo-zari-default-rtdb.firebaseio.com'}:await fetch('/__/firebase/init.json').then(async r=>{if(!r.ok)throw Error('Cannot load Firebase configuration.');return {...await r.json(),databaseURL}});
+ const app=initializeApp(config);const auth=getAuth(app),db=getDatabase(app);
+ if(local){connectAuthEmulator(auth,'http://127.0.0.1:9099',{disableWarnings:true});connectDatabaseEmulator(db,'127.0.0.1',9000);const {connectFirestoreEmulator,getFirestore}=await import('firebase/firestore');connectFirestoreEmulator(getFirestore(app),'127.0.0.1',8088);}
  await setPersistence(auth,browserSessionPersistence);
- return {auth,db:getDatabase(app)};
+ return {auth,db};
 })();
 export async function roleOf(u:User):Promise<Role>{
  if(!u.emailVerified)throw Error('Verify your email before opening the workspace.');
