@@ -10,11 +10,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - run: npm ci --prefix console --no-audit --no-fund
+      - run: npm run build --prefix console
       - name: Prepare website
         run: |
           mkdir public admin-public
-          cp -R admin/. admin-public/
-          cp data.js business.js admin-public/
+          cp -R console/dist/. admin-public/
           cp -R assets index.html styles.css *.js public/
           cp -R public admin-public/preview
       - name: Deploy website

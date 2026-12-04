@@ -51,7 +51,10 @@ window.ZariImages = (() => {
     if (!loaded.has(value)) {
       const pending = (async () => {
         let url = value;
-        if (/^upload:[a-f0-9]{64}$/.test(value)) {
+        if (/^media:[a-f0-9]{64}$/.test(value)) {
+          if(!window.ZariCMS)await new Promise(r=>document.addEventListener('DOMContentLoaded',r,{once:true}));
+          url=await window.ZariCMS.media(value.slice(6));
+        } else if (/^upload:[a-f0-9]{64}$/.test(value)) {
           url = await ZariBusiness.request('photos/' + value.slice(7));
           if (!url?.startsWith('data:image/webp;base64,')) throw Error('Missing upload');
         } else if (!value.startsWith('https://')) throw Error('Invalid image link');

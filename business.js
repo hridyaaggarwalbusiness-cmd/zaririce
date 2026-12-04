@@ -12,5 +12,20 @@ const ZariBusiness = (() => {
   function write(path, data, token) {
     return request(path, {method:'PUT', body:JSON.stringify(data)}, token);
   }
-  return {request, write, imagesURL:base + "images.json", ratesURL:base + "rates.json"};
+  let session;
+  async function identity(){
+    if(!session)session=(async()=>{
+      const [app,accounts,config]=await Promise.all([import('https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js'),import('https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js'),fetch('/__/firebase/init.json').then(r=>r.json())]);
+      const auth=accounts.getAuth(app.initializeApp(config,'storefront'));
+      await auth.authStateReady();return auth.currentUser || (await accounts.signInAnonymously(auth)).user;
+    })().catch(e=>{session=null;throw e;});
+    return session;
+  }
+  async function submitInquiry(id,item){
+    const user=await identity(), url=new URL(base.slice(0,-1)+'.json');
+    url.searchParams.set('auth',await user.getIdToken());
+    const response=await fetch(url,{method:'PATCH',body:JSON.stringify({['inquiries/'+id]:item,['submissionClock/'+user.uid]:{'.sv':'timestamp'}})});
+    if(!response.ok)throw Error('Please wait one minute before submitting another request.');
+  }
+  return {request, write, identity, submitInquiry, imagesURL:base + "images.json", ratesURL:base + "rates.json"};
 })();
