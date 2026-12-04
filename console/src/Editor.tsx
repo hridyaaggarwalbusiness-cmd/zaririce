@@ -7,6 +7,7 @@ import {mediaURL,publishFile,uploadFile} from './media';
 interface Slot{key:string;section:string;name:string;image:boolean;element:HTMLElement;original:string}
 export default function Editor(c:Context){
  const frame=useRef<HTMLIFrameElement>(null),[list,L]=useState<Slot[]>([]),[current,C]=useState(''),[section,S]=useState(''),[width,W]=useState('100%'),[draft,D]=useState<Data>(()=>c.data.drafts?.website||{}),[dirty,F]=useState(false),[value,V]=useState(''),[pick,P]=useState(true);const a=useAction();const selected=list.find(x=>x.key===current);
+ const revision=useRef(0);
  const stopPins=useRef<()=>void>(()=>{});useEffect(()=>()=>stopPins.current(),[]);
  const latest=useRef({pick,list,draft});latest.current={pick,list,draft};
  useEffect(()=>{const warn=(e:BeforeUnloadEvent)=>{if(dirty)e.preventDefault()};window.addEventListener('beforeunload',warn);return()=>window.removeEventListener('beforeunload',warn)},[dirty]);
@@ -21,11 +22,11 @@ export default function Editor(c:Context){
   L(slots);return slots;
  }
  async function showDraft(changes:Data){
-  const w=win();if(!w?.ZariCMS||!w.ZariImages)return;await Promise.all([w.ZariCMS.ready,w.ZariImages.ready]);
+  const sequence=++revision.current;const w=win();if(!w?.ZariCMS||!w.ZariImages)return;await Promise.all([w.ZariCMS.ready,w.ZariImages.ready]);
   w.ZariCMS.apply({...c.data.published?.copy,...Object.fromEntries(Object.entries(changes).filter(([k])=>!k.startsWith('img:')))});
   const images={...c.data.images};for(const [k,v] of Object.entries(changes))if(k.startsWith('img:'))images[k.slice(4)]=v;
   const result=await Promise.all(Object.entries(images).map(async([k,v])=>[k,v?(String(v).startsWith('media:')?await mediaURL(String(v)):await w.ZariImages.resolve(v)):null]));
-  w.ZariImages.replace(Object.fromEntries(result));
+  if(sequence===revision.current)w.ZariImages.replace(Object.fromEntries(result));
  }
  async function setup(){
   const w=win(),d=doc();if(!d||!w.ZariCMS)return;await w.ZariCMS.ready;await w.ZariImages.ready;

@@ -225,7 +225,7 @@
       }
     },
     "telemetry": {
-      ".read": "auth != null && auth.token.email_verified == true && root.child('zariAccess/members').child(auth.uid).child('email').val() == auth.token.email && (root.child('zariAccess/members').child(auth.uid).child('role').val() == 'Owner' || root.child('zariAccess/members').child(auth.uid).child('role').val() == 'Sales Manager' || root.child('zariAccess/members').child(auth.uid).child('role').val() == 'Analytics Viewer')",
+      ".read": "auth != null && auth.token.email_verified == true && root.child('zariAccess/members').child(auth.uid).child('email').val() == auth.token.email && (root.child('zariAccess/members').child(auth.uid).child('role').val() == 'Owner' || root.child('zariAccess/members').child(auth.uid).child('role').val() == 'Sales Manager')",
       "$uid": {
         "$session": {
           ".write": "auth!=null && auth.uid==$uid && newData.exists()",

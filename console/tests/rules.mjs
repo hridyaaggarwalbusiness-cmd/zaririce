@@ -26,6 +26,7 @@ try{
  await assertFails(set(ref(db('sales'),root+'rates/royal'),100));await assertSucceeds(set(ref(db('content'),root+'rates/royal'),100));await assertFails(set(ref(db('content'),root+'rates/royal'),-1));
  await assertSucceeds(set(ref(db('content'),root+'drafts/products/test'),{name:'Test draft'}));await assertFails(get(ref(guest,root+'drafts/products/test')));
  await assertSucceeds(set(ref(db('content'),root+'published/products/test'),{name:'Test published'}));assert.equal((await get(ref(guest,root+'published/products/test/name'))).val(),'Test published');
+ await assertFails(get(ref(db('viewer'),root+'telemetry')));await assertSucceeds(get(ref(db('viewer'),root+'businessReports')));
  const quote={customer:'Test',valid:'2027-01-01',issue:'2026-12-04',items:[{quantity:2,unit:'quintal',rate:100,label:'Test rice'}],status:'Finalized',by:'sales@example.invalid'};
  await assertSucceeds(set(ref(db('sales'),root+'quotes/q'),quote));await assertFails(set(ref(db('sales'),root+'quotes/q/items/0/rate'),50));await assertSucceeds(set(ref(db('sales'),root+'quotes/q/status'),'Accepted'));
  const order={inquiry:testId,date:'2026-12-04',product:'Test',quantity:1,unit:'tonne',amount:20000,status:'Confirmed',customer:'Test',by:'sales@example.invalid',currency:'INR'};

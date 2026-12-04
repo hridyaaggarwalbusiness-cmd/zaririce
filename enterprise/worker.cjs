@@ -54,6 +54,14 @@ async function main(){
  for(const r of Object.values(orders||{}))if(r.status==='Confirmed' && /^\d{4}-\d{2}-\d{2}$/.test(r.date)){
   const row=bucket(r.date);row.orders++;row.revenue+=r.amount;row.quantityKg+=r.quantity*({kg:1,quintal:100,tonne:1000}[r.unit]||1);
  }
+ const traffic=await get(b+'/telemetry');
+ for(const browser of Object.values(traffic||{}))for(const visit of Object.values(browser||{})){
+  if(!Number.isFinite(visit.start)||Math.abs(visit.start)>8640000000000000-19800000)continue;
+  const day=bucket(new Date(visit.start+19800000).toISOString().slice(0,10));
+  day.visits=(day.visits||0)+1;
+  const events=day.events||=Object.create(null);
+  for(const [key,count] of Object.entries(visit.events||{}))if(Number.isFinite(count))events[key]=(events[key]||0)+count;
+ }
  const earlier=await get(b+'/businessReports')||{};const changes={};
  for(const key of new Set([...Object.keys(daily),...Object.keys(earlier)]))if(JSON.stringify(daily[key])!==JSON.stringify(earlier[key]))changes[key]=daily[key]||null;
  if(Object.keys(changes).length)await patch(b+'/businessReports',changes);
