@@ -17,12 +17,59 @@ async function loadReviews() {
     if (!reviews.length) { summary.textContent = 'No ratings yet. Be the first to share your experience.'; return; }
     const average = reviews.reduce((n,r) => n+r.score,0)/reviews.length;
     summary.textContent = average.toFixed(1)+' out of 5 · '+reviews.length+' '+(reviews.length===1?'review':'reviews');
-    for (const r of reviews) {
-      const card = document.createElement('article'), title=document.createElement('h3'), body=document.createElement('p');
-      title.textContent = r.author+' · '+r.score+'/5'; body.textContent=r.comment;
-      card.append(title,body);document.querySelector('#reviews').append(card);
-    }
+    displayReviews(reviews);
   } catch { summary.textContent = 'Ratings could not load. Refresh to try again.'; }
+}
+function displayReviews(reviews) {
+  const carousel = document.querySelector('#carousel');
+  const track = document.querySelector('#reviews');
+  const rotation = document.querySelector('#rotation');
+  const position = document.querySelector('#position');
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  for (const [index, review] of reviews.entries()) {
+    const card = document.createElement('article');
+    card.setAttribute('aria-label', 'Review '+(index+1)+' of '+reviews.length);
+    const stars = document.createElement('div');
+    stars.className = 'review-stars';
+    stars.setAttribute('role','img');
+    stars.setAttribute('aria-label',review.score+' out of 5 stars');
+    stars.textContent = '★'.repeat(review.score)+'☆'.repeat(5-review.score);
+    const quote = document.createElement('blockquote');
+    quote.textContent = review.comment;
+    const byline = document.createElement('footer');
+    byline.textContent = review.author;
+    card.append(stars,quote,byline);
+    track.append(card);
+  }
+  carousel.hidden = false;
+  if (reviews.length < 2) return;
+  document.querySelector('#controls').hidden = false;
+  let paused = motion.matches;
+  let hover = false;
+  let timer;
+  function index() { return Math.round(track.scrollLeft / track.clientWidth); }
+  function move(step) {
+    const next = (index()+step+reviews.length)%reviews.length;
+    track.scrollTo({left:next*track.clientWidth,behavior:motion.matches?'instant':'smooth'});
+  }
+  function schedule() {
+    clearTimeout(timer);
+    rotation.textContent = paused ? 'Play' : 'Pause';
+    if (!paused && !hover && !document.hidden) timer=setTimeout(()=>{move(1);schedule()},6500);
+  }
+  function update() {position.textContent=(index()+1)+' / '+reviews.length;}
+  function stop() {paused=true;schedule();}
+  document.querySelector('#prev').onclick=()=>{stop();move(-1)};
+  document.querySelector('#next').onclick=()=>{stop();move(1)};
+  rotation.onclick=()=>{paused=!paused;schedule()};
+  carousel.addEventListener('focusin',e=>{if(e.target!==rotation)stop()});
+  track.addEventListener('pointerdown',stop);
+  carousel.addEventListener('mouseenter',()=>{hover=true;schedule()});
+  carousel.addEventListener('mouseleave',()=>{hover=false;schedule()});
+  track.addEventListener('scroll',update,{passive:true});
+  document.addEventListener('visibilitychange',schedule);
+  motion.addEventListener('change',()=>{if(motion.matches)stop()});
+  update();schedule();
 }
 loadReviews();
 form.addEventListener('submit',async e => {

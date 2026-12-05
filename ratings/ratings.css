@@ -1,1 +1,13 @@
 .reviews-page{background:#faf6ea;color:#34291e}.reviews-header,.reviews-intro,.reviews-content{padding:clamp(24px,5vw,70px) max(6vw,calc((100vw - 980px)/2))}.reviews-header{display:flex;align-items:center;justify-content:space-between;gap:20px;padding-top:20px;padding-bottom:20px}.reviews-intro{background:#183c2c;color:#fff7df}.reviews-intro h1{font:normal clamp(46px,7vw,92px)/1 Georgia,serif;margin:16px 0}.reviews-intro p{max-width:56ch;margin-bottom:22px}.reviews-content h2{font:normal clamp(32px,5vw,50px)/1.1 Georgia,serif}.reviews-content+section{border-top:1px solid #d4c9ad}.reviews-content form,.reviews-content label{display:grid;gap:10px}.reviews-content form{max-width:620px;gap:16px}.reviews-content input,.reviews-content textarea{width:100%;background:white;color:#242c21;border:1px solid #9d9a86;border-radius:5px;padding:12px;font:inherit}.reviews-content fieldset{border:0;padding:0}.star-picker{display:flex;gap:4px}.star-picker label{display:block;position:relative}.star-picker input{position:absolute;opacity:0;width:100%;height:100%;inset:0;cursor:pointer}.star-picker span{display:block;font-size:30px;color:#735321;padding:3px}.star-picker input:focus-visible+span{outline:2px solid #234e36}.reviews-content article{border-top:1px solid #d4c9ad;padding:18px 0;overflow-wrap:anywhere}.reviews-content article p{white-space:pre-line}.reviews-content .btn{justify-self:start}
+
+.reviews-intro{background:linear-gradient(90deg,#102c22 4%,#102c22ed 36%,#102c2255),url('/assets/food-real.webp') center 56%/cover}
+#carousel{margin-top:24px}
+#reviews{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:14px;background:#fffdf5;border:1px solid #d9c9ac}
+#reviews::-webkit-scrollbar{display:none}
+#reviews article{box-sizing:border-box;flex:0 0 100%;min-width:0;scroll-snap-align:start;border:0;padding:clamp(24px,5vw,52px);align-self:center}
+.review-stars{color:#8c601a;letter-spacing:.12em;font-size:20px}
+#reviews blockquote{margin:20px 0 26px;font:normal clamp(22px,3vw,36px)/1.4 Georgia,serif;color:#213e30;white-space:pre-line;overflow-wrap:anywhere}
+#reviews footer{font-weight:650;color:#4a493c}
+#controls:not([hidden]){display:flex;align-items:center;gap:12px;margin-top:18px}
+#controls button{border:1px solid #b5ad96;border-radius:24px;min-width:44px;min-height:44px;padding:6px 14px;background:#fffdf5;color:#173d2c;cursor:pointer}
+#rotation{margin-left:auto}
