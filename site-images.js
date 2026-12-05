@@ -68,33 +68,13 @@ window.ZariImages = (() => {
     }
     return loaded.get(value);
   }
-  const upgrades = new Map();
-  const desired = new WeakMap();
-  function showPhoto(element,source) {
-    const isImage = element.tagName === 'IMG';
-    function show(url) {
-      if(isImage) {
-        if(element.getAttribute('src') !== url)element.setAttribute('src',url);
-      } else {
-        element.style.backgroundImage = 'url(' + JSON.stringify(url) + ')';
-      }
+  function showPhoto(element, source) {
+    const url = window.ZariPhotoSources?.[source] || source;
+    if (element.tagName === 'IMG') {
+      if (element.getAttribute('src') !== url) element.setAttribute('src', url);
+    } else {
+      element.style.backgroundImage = 'url(' + JSON.stringify(url) + ')';
     }
-    const photo = window.ZariPhotos?.[source];
-    if(!photo) { desired.set(element,source); show(source); return; }
-    const width = (element.clientWidth || innerWidth) * devicePixelRatio;
-    const full = element.dataset.slot === 'page-1' ? source : width <= 800 ? photo[1] : width <= 1600 ? photo[2] : source;
-    if(desired.get(element) === full)return;
-    desired.set(element,full);
-    show(photo[0]);
-    if(!upgrades.has(full)){
-      const image = new Image();
-      image.decoding = 'async';
-      image.src = full;
-      upgrades.set(full,image.decode());
-    }
-    upgrades.get(full).then(()=>{
-      if(desired.get(element) === full)show(full);
-    }).catch(()=>{upgrades.delete(full);desired.delete(element);});
   }
   function apply(element) {
     const original=element.dataset.original;

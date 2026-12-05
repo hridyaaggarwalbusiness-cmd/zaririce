@@ -4,7 +4,7 @@ const section=document.getElementById('collection'), grid=document.getElementByI
 if(!section||!grid)return;
 const src=window.ZARI_EMBEDDED_ASSETS?.['curtain.webp']||'assets/curtain.webp';
 const layer=document.createElement('div');layer.className='zari-curtain';layer.setAttribute('aria-hidden','true');
-for(const side of ['left','right']){const panel=document.createElement('div');panel.className='zari-curtain-panel '+side;const photo=document.createElement('img');photo.dataset.slot='collection-curtain';photo.dataset.original=src;photo.src=window.ZariPhotos?.[src]?.[0]||src;photo.alt='';panel.append(photo);layer.append(panel)}
+for(const side of ['left','right']){const panel=document.createElement('div');panel.className='zari-curtain-panel '+side;const photo=document.createElement('img');photo.dataset.slot='collection-curtain';photo.dataset.original=src;photo.src=window.ZariPhotoSources?.[src]||src;photo.alt='';panel.append(photo);layer.append(panel)}
 section.append(layer);
 const media=matchMedia('(prefers-reduced-motion: reduce)');let frame=0,active=null;
 function disabled(){return media.matches||document.body.classList.contains('reduce-motion')}
