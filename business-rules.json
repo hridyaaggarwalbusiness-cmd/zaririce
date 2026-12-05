@@ -237,6 +237,34 @@
           }
         }
       }
+    },
+    "reviewInbox": {
+      ".read": "auth != null && auth.token.email_verified == true && root.child('zariAccess/members').child(auth.uid).child('email').val() == auth.token.email && (root.child('zariAccess/members').child(auth.uid).child('role').val() == 'Owner')",
+      "$uid": {
+        ".write": "(auth != null && auth.token.email_verified == true && root.child('zariAccess/members').child(auth.uid).child('email').val() == auth.token.email && (root.child('zariAccess/members').child(auth.uid).child('role').val() == 'Owner')) && !newData.exists() || (auth != null && auth.uid==$uid && !data.exists() && newData.exists())",
+        ".validate": "newData.hasChildren(['author','comment','score','createdAt'])",
+        "author": {
+          ".validate": "newData.isString() && newData.val().length>0 && newData.val().length<=60"
+        },
+        "comment": {
+          ".validate": "newData.isString() && newData.val().length>=5 && newData.val().length<=1000"
+        },
+        "score": {
+          ".validate": "newData.val()==1 || newData.val()==2 || newData.val()==3 || newData.val()==4 || newData.val()==5"
+        },
+        "createdAt": {
+          ".validate": "newData.val()==now"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "customerReviews": {
+      ".read": true,
+      "$id": {
+        ".write": "auth != null && auth.token.email_verified == true && root.child('zariAccess/members').child(auth.uid).child('email').val() == auth.token.email && (root.child('zariAccess/members').child(auth.uid).child('role').val() == 'Owner')"
+      }
     }
   },
   "zariAccess": {
