@@ -68,6 +68,34 @@ window.ZariImages = (() => {
     }
     return loaded.get(value);
   }
+  const upgrades = new Map();
+  const desired = new WeakMap();
+  function showPhoto(element,source) {
+    const isImage = element.tagName === 'IMG';
+    function show(url) {
+      if(isImage) {
+        if(element.getAttribute('src') !== url)element.setAttribute('src',url);
+      } else {
+        element.style.backgroundImage = 'url(' + JSON.stringify(url) + ')';
+      }
+    }
+    const photo = window.ZariPhotos?.[source];
+    if(!photo) { desired.set(element,source); show(source); return; }
+    const width = (element.clientWidth || innerWidth) * devicePixelRatio;
+    const full = element.dataset.slot === 'page-1' ? source : width <= 800 ? photo[1] : width <= 1600 ? photo[2] : source;
+    if(desired.get(element) === full)return;
+    desired.set(element,full);
+    show(photo[0]);
+    if(!upgrades.has(full)){
+      const image = new Image();
+      image.decoding = 'async';
+      image.src = full;
+      upgrades.set(full,image.decode());
+    }
+    upgrades.get(full).then(()=>{
+      if(desired.get(element) === full)show(full);
+    }).catch(()=>{upgrades.delete(full);desired.delete(element);});
+  }
   function apply(element) {
     const original=element.dataset.original;
     if(!original)return;
@@ -80,10 +108,8 @@ window.ZariImages = (() => {
         element.style.removeProperty('aspect-ratio');delete element.dataset.preservedRatio;
       }
       if(source!==original)element.referrerPolicy='no-referrer';
-      if(element.getAttribute('src')!==source)element.setAttribute('src',source);
-    } else {
-      element.style.backgroundImage='url("'+source.replace(/["\\\n\r]/g,encodeURIComponent)+'")';
     }
+    showPhoto(element,source);
   }
   function scan(root) {
     if(root.nodeType!==1)return;
@@ -100,6 +126,7 @@ window.ZariImages = (() => {
       else r.addedNodes.forEach(scan);
     }
   }).observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['data-slot','data-original']});
+  scan(document.documentElement);
   const ready=(async()=>{
     const manifest=await ZariBusiness.request('images',{signal:AbortSignal.timeout(12000)}) || {};
     const entries=await Promise.all(Object.entries(manifest).map(async ([slot,v])=>{

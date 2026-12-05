@@ -19,6 +19,8 @@ jobs:
           mkdir public admin-public
           cp -R console/dist/. admin-public/
           cp -R assets index.html styles.css *.js public/
+          python -m pip install --quiet Pillow==12.0.0
+          python scripts/prepare-images.py public
           cp -R public admin-public/preview
       - name: Prepare crawler-visible metadata
         env:
