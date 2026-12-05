@@ -25,3 +25,5 @@ Use the demo-zari Auth, Realtime Database and Firestore emulators with firebase.
 - Rules tests exercise role separation, private inquiry access, public submission throttling, price validation, protected quote values, order references and media access.
 - The browser test covers staff sign-in, navigation, inquiry to quotation, finalization, PDF download, acceptance and recording a confirmed order.
 - Hosting deployment and intake have separate production checks. Push delivery to a staff device, full visual regression across breakpoints, and restoration against business-owned production records require separate verification.
+
+The expanded workspace browser test also checks image selection, HTTPS replacement, gallery upload and preview, rate and product publication, illustrated catalogue download, recipe publication and configuration export and restore. Run `python enterprise/tests/public_stages.py` to check the live six-stage sequence and navigation into the collection at 390px and 1440px. All 43 original image assets served by Hosting matched the supplied ZIP entries byte for byte during release verification.
