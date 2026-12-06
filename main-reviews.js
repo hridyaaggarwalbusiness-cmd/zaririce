@@ -13,7 +13,12 @@
     ['A warm bowl of rice can turn an ordinary evening into something worth remembering.', 'Brand story · ZARI'],
     ['We believe quality begins long before the pack reaches the kitchen.', 'Mill note · Shubh Lakshmi Foods'],
     ['The small details matter: the aroma, the texture, and the way a meal brings people together.', 'Kitchen note · ZARI'],
-    ['From everyday comfort to a celebration spread, ZARI is made to belong at the table.', 'Brand story · ZARI']
+    ['From everyday comfort to a celebration spread, ZARI is made to belong at the table.', 'Brand story · ZARI'],
+    ['A spoonful of ghee and a pinch of toasted cumin are all we would add to a bowl of warm rice.', 'Jeera rice · ZARI kitchen'],
+    ['For lemon rice, scatter the roasted peanuts over the bowl just before serving. That last handful brings the crunch.', 'Lemon rice · ZARI kitchen'],
+    ['Our favourite part of a biryani is lifting the lid at the table and letting the cardamom and mint speak first.', 'Sunday biryani · ZARI kitchen'],
+    ['A little chilled curd, a few curry leaves and a mustard-seed tempering turn rice into a lovely summer lunch.', 'Curd rice · ZARI kitchen'],
+    ['For a festive finish, we like a bowl of kheer with crushed pistachios and just a thread of saffron.', 'Saffron kheer · ZARI kitchen']
   ];
 
   function card(text, byline, className = '') {
@@ -32,43 +37,34 @@
 
   for (const [text, byline] of brandTestimonials) brandTrack.append(card(text, byline, 'brand-testimonial-card'));
 
-  function setupRotation(track, controls) {
-    let current = 0;
-    let paused = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let timer;
-    const cards = () => track.children.length;
-    const show = (index, smooth = true) => {
-      if (!cards()) return;
-      current = (index + cards()) % cards();
-      track.scrollTo({ left: current * track.clientWidth, behavior: smooth && !paused ? 'smooth' : 'instant' });
+  function rotate(track) {
+    let held = false;
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    let animation;
+    const advance = () => {
+      if (track.children.length < 2) return;
+      if (animation) animation.finish();
+      const first = track.firstElementChild;
+      const width = track.clientWidth;
+      track.append(first);
+      if (!motion.matches) {
+        const frames = [{transform:'translateX('+width+'px)'},{transform:'translateX(0)'}];
+        for (const item of track.children) animation = item.animate(frames,{duration:380,easing:'ease-out'});
+      }
     };
-    const schedule = () => {
-      clearTimeout(timer);
-      controls.pause.textContent = paused ? 'Play' : 'Pause';
-      if (!paused && cards() > 1) timer = setTimeout(() => { show(current + 1); schedule(); }, 5600);
+    track.tabIndex = 0;
+    track.onclick = () => { held = !held; };
+    track.onkeydown = event => {
+      if (event.key === 'Enter' || event.key === ' ') {event.preventDefault();held=!held;}
+      if (event.key === 'ArrowRight') {held=true;advance();}
     };
-    controls.next.onclick = () => { paused = true; show(current + 1); schedule(); };
-    controls.prev.onclick = () => { paused = true; show(current - 1); schedule(); };
-    controls.pause.onclick = () => { paused = !paused; schedule(); };
-    track.addEventListener('pointerdown', () => { paused = true; schedule(); }, { passive: true });
-    track.addEventListener('mouseenter', () => { clearTimeout(timer); });
-    track.addEventListener('mouseleave', schedule);
-    schedule();
+    setInterval(() => {
+      const box=track.getBoundingClientRect();
+      if (!held && !document.hidden && !motion.matches && box.top<innerHeight && box.bottom>0) advance();
+    },1500);
   }
-
-  const controls = {
-    prev: document.querySelector('#main-review-prev'),
-    next: document.querySelector('#main-review-next'),
-    pause: document.querySelector('#main-review-pause')
-  };
-  const brandButtons=controls.prev.parentElement.cloneNode(true);
-  brandButtons.querySelectorAll('button').forEach(b=>{b.removeAttribute('id');b.setAttribute('aria-label',b.getAttribute('aria-label').replace('customer review','brand testimonial'))});
-  brandTrack.before(brandButtons);
-  const [prev,next,pause]=brandButtons.querySelectorAll('button');
-  setupRotation(brandTrack,{prev,next,pause});
-  controls.prev.parentElement.hidden=true;
-
-
+  rotate(brandTrack);
+  rotate(customerTrack);
   function load(){customerTrack.replaceChildren();return ZariBusiness.request('customerReviews').then(data => {
     const reviews = Object.values(data || {}).sort((a, b) => b.createdAt - a.createdAt);
     const summary = document.querySelector('#main-review-summary');
@@ -80,7 +76,6 @@
     const average = reviews.reduce((total, review) => total + Number(review.score), 0) / reviews.length;
     summary.textContent = average.toFixed(1) + ' out of 5 · ' + reviews.length + ' ' + (reviews.length === 1 ? 'review' : 'reviews');
     for (const review of reviews) customerTrack.append(card(review.comment, review.author + ' · ' + review.score + '/5', 'customer-review-card'));
-    if(reviews.length>1){controls.prev.parentElement.hidden=false;setupRotation(customerTrack, controls);}
   }).catch(() => {
     document.querySelector('#main-review-summary').textContent = 'Customer feedback will appear here.';
   });
