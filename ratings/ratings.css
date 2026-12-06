@@ -18,3 +18,12 @@
 #first-review p{margin:16px 0;max-width:44ch}
 #first-review a{color:#22543a;text-decoration:underline;text-underline-offset:4px}
 @media(max-width:580px){#first-review:not([hidden]){grid-template-columns:1fr}#first-review img{height:155px;min-height:0}}
+.brand-testimonials{background:#173d2c;color:#fff7df}
+.brand-testimonials h2{color:#fff7df}
+.section-note{max-width:62ch;color:#d8d8c6}
+#testimonials-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:28px}
+#testimonials-list article{border:1px solid rgba(255,247,223,.28);border-radius:12px;padding:26px;background:rgba(255,247,223,.07);transition:transform .35s ease,background .35s ease}
+#testimonials-list article:hover{transform:translateY(-5px);background:rgba(255,247,223,.13)}
+#testimonials-list blockquote{margin:0 0 24px;font:normal clamp(19px,2.1vw,27px)/1.35 Georgia,serif;color:#fff7df}
+#testimonials-list footer{color:#d8c48e;font-size:.9rem;font-weight:650}
+@media(max-width:760px){#testimonials-list{grid-template-columns:1fr}}

@@ -8,6 +8,23 @@ for (let score = 1; score <= 5; score++) {
 function highlight() {
   picker.querySelectorAll('span').forEach((star,index) => star.textContent = index < Number(form.elements.score.value) ? '★' : '☆');
 }
+const brandTestimonials = [
+  {quote:'A considered rice brand should make everyday cooking feel intentional. ZARI brings that quiet confidence to the table.',byline:'Brand story · ZARI'},
+  {quote:'From the first grain to the final serving, care is the detail that makes a familiar meal memorable.',byline:'Brand story · Shubh Lakshmi Foods'},
+  {quote:'Good rice gives a dish room to speak. ZARI is made for the recipes families return to, again and again.',byline:'Kitchen note · ZARI'}
+];
+function renderBrandTestimonials() {
+  const list = document.querySelector('#testimonials-list');
+  for (const item of brandTestimonials) {
+    const card = document.createElement('article');
+    const quote = document.createElement('blockquote');
+    const byline = document.createElement('footer');
+    quote.textContent = item.quote;
+    byline.textContent = item.byline;
+    card.append(quote, byline);
+    list.append(card);
+  }
+}
 picker.addEventListener('change',highlight);
 async function loadReviews() {
   const summary = document.querySelector('#summary');
@@ -73,6 +90,7 @@ function displayReviews(reviews) {
   update();schedule();
 }
 loadReviews();
+renderBrandTestimonials();
 form.addEventListener('submit',async e => {
   e.preventDefault();
   const result=document.querySelector('#result'),button=form.querySelector('button');
