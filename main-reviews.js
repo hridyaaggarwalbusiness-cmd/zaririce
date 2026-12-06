@@ -1,7 +1,7 @@
 (() => {
   const customerTrack = document.querySelector('#main-customer-reviews');
   const brandTrack = document.querySelector('#main-brand-testimonials');
-  if (!customerTrack || !brandTrack || !window.ZariBusiness) return;
+  if (!customerTrack || !brandTrack) return;
 
   const brandTestimonials = [
     ['A considered rice brand should make everyday cooking feel intentional. ZARI brings that quiet confidence to the table.', 'Brand story · ZARI'],
@@ -21,7 +21,7 @@
     item.className = className;
     const stars = document.createElement('div');
     stars.className = 'main-review-stars';
-    stars.textContent = '★★★★★';
+    if (className === 'customer-review-card') { const score=Number(byline.match(/([1-5])\/5$/)[1]); stars.textContent='★'.repeat(score)+'☆'.repeat(5-score); }
     const quote = document.createElement('blockquote');
     quote.textContent = text;
     const footer = document.createElement('footer');
@@ -61,9 +61,15 @@
     next: document.querySelector('#main-review-next'),
     pause: document.querySelector('#main-review-pause')
   };
-  setupRotation(brandTrack, controls);
+  const brandButtons=controls.prev.parentElement.cloneNode(true);
+  brandButtons.querySelectorAll('button').forEach(b=>{b.removeAttribute('id');b.setAttribute('aria-label',b.getAttribute('aria-label').replace('customer review','brand testimonial'))});
+  brandTrack.before(brandButtons);
+  const [prev,next,pause]=brandButtons.querySelectorAll('button');
+  setupRotation(brandTrack,{prev,next,pause});
+  controls.prev.parentElement.hidden=true;
 
-  window.ZariBusiness.request('customerReviews').then(data => {
+
+  function load(){customerTrack.replaceChildren();return ZariBusiness.request('customerReviews').then(data => {
     const reviews = Object.values(data || {}).sort((a, b) => b.createdAt - a.createdAt);
     const summary = document.querySelector('#main-review-summary');
     if (!reviews.length) {
@@ -74,8 +80,37 @@
     const average = reviews.reduce((total, review) => total + Number(review.score), 0) / reviews.length;
     summary.textContent = average.toFixed(1) + ' out of 5 · ' + reviews.length + ' ' + (reviews.length === 1 ? 'review' : 'reviews');
     for (const review of reviews) customerTrack.append(card(review.comment, review.author + ' · ' + review.score + '/5', 'customer-review-card'));
-    setupRotation(customerTrack, controls);
+    if(reviews.length>1){controls.prev.parentElement.hidden=false;setupRotation(customerTrack, controls);}
   }).catch(() => {
     document.querySelector('#main-review-summary').textContent = 'Customer feedback will appear here.';
   });
+  }
+  load();
+const form = document.querySelector('#review-form');
+const picker = form.querySelector('.star-picker');
+for (let score = 1; score <= 5; score++) {
+  const label = document.createElement('label');
+  label.innerHTML = '<input type="radio" required name="score" value="'+score+'" aria-label="'+score+' out of 5"><span aria-hidden="true">☆</span>';
+  picker.append(label);
+}
+function highlight() {
+  picker.querySelectorAll('span').forEach((star,index) => star.textContent = index < Number(form.elements.score.value) ? '★' : '☆');
+}
+
+picker.addEventListener('change',highlight);
+form.addEventListener('submit',async e => {
+  e.preventDefault();
+  const result=document.querySelector('#result'),button=form.querySelector('button');
+  const author=form.elements.author.value.trim(),comment=form.elements.comment.value.trim();
+  if(!author || comment.length<5){result.textContent='Enter a display name and at least five characters of feedback.';return;}
+  button.disabled=true;result.textContent='Sending…';
+  try{
+    const id=crypto.randomUUID();
+    await ZariBusiness.publishReview(id,{author,comment,score:Number(form.elements.score.value)});
+    form.reset();highlight();result.textContent='Your review is live.';
+    await load();document.querySelector('#ratings').scrollIntoView();
+  }catch(error){result.textContent=error.message||'Could not publish. Please try again.';}
+  finally{button.disabled=false;}
+});
+
 })();
