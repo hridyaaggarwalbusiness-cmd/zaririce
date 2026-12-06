@@ -1,0 +1,91 @@
+/* Storefront component finishes. Motion controllers and photographic stages retain their own rules. */
+#nav, #dialog, .footer, .hero, .campaign, #collection, #craft, #quality, .cx-quality, #taste, #partners, #gallery, #ratings, #story, #odyssey, .journey-intro, .finale {
+  --edge: color-mix(in srgb,var(--ink) 22%,transparent);
+  --hairline: color-mix(in srgb,var(--ink) 14%,transparent);
+  --lift: 0 7px 18px -14px var(--ink);
+  --ease: cubic-bezier(.22,.68,.24,1);
+}
+:is(#nav,#dialog,#collection,#craft,#taste,#partners,#ratings,.hero,.campaign,.journey-intro,.finale) .btn {
+  border-radius:5px;font-weight:600;letter-spacing:.015em;line-height:1.35;
+  transition:box-shadow .2s,background-color .2s,transform .18s var(--ease);
+}
+:is(#nav,#dialog,#collection,#craft,#taste,#partners,#ratings,.hero,.campaign,.journey-intro,.finale) .btn:active{transform:translateY(1px)}
+:is(#collection,#dialog) button:disabled{opacity:.48;cursor:default}
+:is(#story,#collection,#taste,.hero,.campaign,.finale,#nav) :is(.btn,.text-link)>span{display:inline-block;transition:transform .2s}
+@media(hover:hover) and (pointer:fine){
+  :is(#story,#collection,#taste,.hero,.campaign,.finale,#nav) :is(.btn,.text-link):hover>span{transform:translate(2px,-2px)}
+  :is(.product-card,.recipe-card,.partner-card):hover{border-color:var(--edge);box-shadow:var(--lift)}
+  #gallery .gallery-item:hover img,#taste .recipe-card:hover img{scale:1.025}
+}
+#nav nav a{font-weight:550;letter-spacing:.018em}
+#nav nav a:after{height:1px}
+@media(max-width:800px){
+  #nav nav{display:flex;visibility:hidden;opacity:0;transform:translateY(-7px);pointer-events:none;transition:opacity .18s,transform .22s,visibility 0s .22s;box-shadow:var(--lift)}
+  #nav nav.open{visibility:visible;opacity:1;transform:none;pointer-events:auto;transition-delay:0s}
+  #nav nav.open a{animation:zari-enter .3s var(--ease) backwards}
+  #nav nav a:nth-child(2){animation-delay:40ms}#nav nav a:nth-child(3){animation-delay:80ms}
+  #nav nav a:nth-child(n+4){animation-delay:120ms}
+}
+@keyframes zari-enter{from{opacity:0;transform:translateY(7px)}}
+@keyframes zari-title{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
+.hero h1>*,.campaign-copy.shown h2{animation:zari-title .56s var(--ease) backwards}
+.hero h1>:nth-child(2){animation-delay:60ms}.hero h1>:nth-child(3){animation-delay:120ms}
+.hero .hero-actions{animation:zari-enter .5s .16s backwards}
+:is(.hero-index,.film-top,.cx-stage-caption,.image-label,.product-num,.chapter-progress,.footer-bottom){font-variant-numeric:tabular-nums}
+#collection .product-card,#taste .recipe-card,#partners .partner-card{border:1px solid var(--hairline);border-radius:7px;overflow:hidden;transition:border-color .22s,box-shadow .22s}
+#collection .product-art{border-bottom:1px solid var(--hairline)}
+#collection .product-num{font-size:.67rem;letter-spacing:.13em;font-weight:650}
+#collection .product-body{padding:clamp(15px,1.65vw,27px);display:flex;flex-direction:column;gap:9px}
+#collection .product-body h3,#taste .recipe-card h3,#partners .partner-card h3{letter-spacing:-.035em;line-height:1.08;text-wrap:balance}
+#collection .product-body small,.process-card .eyebrow,.recipe-card .eyebrow{font-size:.66rem;font-weight:650;letter-spacing:.13em;text-transform:uppercase}
+#collection .product-body p{line-height:1.55;text-wrap:pretty}
+#collection .product-actions{border-top:1px solid var(--hairline);padding-top:12px;margin-top:auto;gap:8px}
+#collection .filters{display:inline-flex;align-items:center;flex-wrap:wrap;gap:3px;padding:4px;border:1px solid var(--edge);border-radius:8px}
+#collection .filters button{border:0;border-radius:5px;min-height:36px;font-size:.79rem;transition:background-color .18s,color .18s}
+#collection .search{display:flex;align-items:center;gap:9px;border:1px solid var(--edge);border-radius:6px;padding-inline:12px;min-width:0}
+#collection .search input{min-width:0;width:100%;background:transparent;border:0}
+#collection .search:focus-within{outline:2px solid var(--gold);outline-offset:2px}
+#collection .search svg{width:17px;height:17px;flex:none}
+#collection .compare-check{accent-color:var(--deep);font-weight:550}
+#collection .product-card:has(input:checked){border-color:var(--deep)}
+#collection .compare-bar{border:1px solid var(--edge);border-radius:7px;box-shadow:var(--lift);font-variant-numeric:tabular-nums}
+#productGrid>p:only-child{grid-column:1/-1;padding:2rem 0;border-block:1px solid var(--hairline)}
+:is(#craft,#odyssey,#dialog) .round-btn{border-width:1px;transition:background-color .18s,border-color .18s;min-width:40px;min-height:40px}
+#chapterProgress button{border-radius:2px}
+.cx-stage-caption .eyebrow,.film-top{letter-spacing:.14em}
+.v4-media .image-label,.v4-film-caption,.process-card>div,.cx-values article>div{font-variant-numeric:tabular-nums}
+.process-card,.v4-film,.cx-values article,.gallery-item{border-radius:6px;overflow:hidden}
+.v4-process-heading h3,.v4-factory-lead h3,.quality-copy h2,.finder h3{letter-spacing:-.045em}
+.cx-step button[aria-pressed=true]{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.18em}
+#quality details{border-bottom:1px solid var(--edge)}#quality summary{padding-block:14px}
+#quality details[open] summary{font-weight:650}
+#finderButtons button{border-radius:5px;min-height:40px;transition:color .2s,background-color .2s}
+#finderButtons .active{box-shadow:inset 0 -2px currentColor}
+#finderResult{border-top:1px solid var(--edge)}
+#finderResult strong{font-family:var(--serif);font-size:1.4rem;font-weight:500}
+#partners .partner-symbol{font-size:1.45rem}
+#gallery .gallery-item img,#taste .recipe-card img{transition:scale .32s var(--ease)}
+#dialog{border:1px solid var(--edge);border-radius:10px;overscroll-behavior:contain;max-height:88dvh}
+#dialog .dialog-top{border-bottom:1px solid var(--hairline)}
+#dialog h2{letter-spacing:-.045em;text-wrap:balance}
+#dialog :is(th,td){padding:12px;border-bottom:1px solid var(--hairline);text-align:left}
+#dialog th{font-weight:650}
+#dialog :is(select,textarea,input:not([type=checkbox])){border:1px solid var(--edge);border-radius:5px;background:var(--paper);color:var(--ink);min-height:42px;padding:8px 11px}
+#dialog :is(select,input,textarea):user-invalid{border-color:var(--gold)}
+#dialog input[type=checkbox]{accent-color:var(--deep)}
+#dialog :is(#ingredients,ol) li{padding-block:6px;border-bottom:1px solid var(--hairline)}
+#dialog ol li::marker{font-family:var(--serif);color:var(--gold);font-weight:bold}
+#dialog .gallery-large{border-radius:4px}
+#dialog button:disabled{cursor:wait}
+.footer-main h3{letter-spacing:.015em}.footer-main :is(a,button):hover{text-decoration:underline;text-underline-offset:4px}
+.footer-bottom{border-top:1px solid var(--edge);letter-spacing:.035em}
+.toast{border-radius:6px;font-variant-numeric:tabular-nums}
+@media(prefers-reduced-motion:reduce){:is(.hero h1>*,.hero-actions,.campaign-copy.shown h2,#nav nav.open a){animation:none!important}}
+body.reduce-motion :is(.hero h1>*,.hero-actions,.campaign-copy.shown h2,#nav nav.open a){animation:none!important}
+#collection .selected-products{display:flex;flex-wrap:wrap;gap:5px;min-width:0}
+.selected-products button,#dialog .serving-step{border:1px solid var(--edge);border-radius:4px;background:var(--paper);color:var(--ink);padding:5px 9px}
+#dialog .serving-step{min-width:40px;min-height:42px;vertical-align:middle}
+#dialog label:has(#servings){display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#collection .compare-bar{flex-wrap:wrap}
+#dialog [type=submit]:disabled::after{content:'…';margin-inline-start:.25em}
+#collection .compare-bar[hidden]{display:none}

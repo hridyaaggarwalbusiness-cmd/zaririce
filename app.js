@@ -15,11 +15,53 @@ $('closeDialog').onclick=closeDialog;dialog.addEventListener('click',e=>{if(e.ta
 function motion(){document.body.classList.toggle('reduce-motion',reduced);$('motionBtn').textContent=reduced?'Enable motion':'Reduce motion';$('motionBtn').setAttribute('aria-pressed',String(reduced));requestUpdate()}
 $('motionBtn').onclick=()=>{reduced=!reduced;motion()};motion();
 $('menuToggle').onclick=()=>{const open=$('mainNav').classList.toggle('open');$('menuToggle').setAttribute('aria-expanded',String(open))};$('mainNav').addEventListener('click',e=>{if(e.target.closest('a')){$('mainNav').classList.remove('open');$('menuToggle').setAttribute('aria-expanded','false')}});
+function dismissMenu(restoreFocus){
+  if(!$('mainNav').classList.contains('open'))return;
+  $('menuToggle').click();
+  if(restoreFocus)$('menuToggle').focus();
+}
+document.addEventListener('keydown',event=>{
+  if(event.key==='Escape')dismissMenu(true);
+  if(!dialog.open||!body.querySelector('.gallery-large'))return;
+  const buttons=body.querySelectorAll('button[data-gallery]');
+  if(event.key==='ArrowLeft')buttons[0]?.click();
+  if(event.key==='ArrowRight')buttons[1]?.click();
+});
+document.addEventListener('pointerdown',event=>{if(!event.target.closest('#nav'))dismissMenu(false)});
+$('nav').addEventListener('focusout',event=>{if(event.relatedTarget&&!$('nav').contains(event.relatedTarget))dismissMenu(false)});
+let swipeStart;
+body.addEventListener('touchstart',event=>{
+  swipeStart=event.target.matches('.gallery-large')?event.changedTouches[0]:null;
+},{passive:true});
+body.addEventListener('touchend',event=>{
+  if(!swipeStart)return;
+  const dx=event.changedTouches[0].clientX-swipeStart.clientX;
+  const dy=event.changedTouches[0].clientY-swipeStart.clientY;
+  swipeStart=null;
+  if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.5)body.querySelectorAll('button[data-gallery]')[dx<0?1:0]?.click();
+},{passive:true});
 const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('shown');observer.unobserve(e.target)}}),{threshold:.08});
 function observeReveals(){document.querySelectorAll('.reveal:not(.shown)').forEach(e=>observer.observe(e))}
 const sectionObserver=new IntersectionObserver(entries=>{for(const e of entries){if(e.isIntersecting){document.querySelectorAll('#mainNav a').forEach(a=>a.setAttribute('aria-current',String(a.hash==='#'+e.target.id)))}}},{rootMargin:'-25% 0px -55% 0px'});document.querySelectorAll('#story,#odyssey,#collection,#rates,#craft,#taste').forEach(s=>sectionObserver.observe(s));
 function productGrid(){const q=$('productSearch').value.trim().toLowerCase();const p=D.products.filter(p=>p.catalogue!==false&&(filter==='all'||p.kind===filter)&&[p.name,p.summary,p.use,p.label].join(' ').toLowerCase().includes(q));$('productGrid').innerHTML=p.length?p.map(x=>`<article class="product-card reveal"><button class="product-art" data-product="${x.id}" aria-label="View ZARI ${esc(x.name)}"><span class="product-num">0${D.products.indexOf(x)+1} / ZARI</span>${img(x.image,'ZARI '+x.name+' concept packaging','decoding="async"')}</button><div class="product-body"><small>${esc(x.label)}</small><h3>${esc(x.name)}</h3><p>${esc(x.summary)}</p><div class="product-actions"><button class="text-link dark" data-product="${x.id}">View details <span>↗</span></button><label class="compare-check" ${x.comparison===false?'hidden':''}><input type="checkbox" data-compare="${x.id}" ${selected.has(x.id)?'checked':''}> Compare</label></div></div></article>`).join(''):'<p>No products match your search. Try another term.</p>';observeReveals();compareBar()}
-function compareBar(){$('compareBar').hidden=selected.size===0;$('compareCount').textContent=selected.size+' selected';$('compareButton').disabled=selected.size<2}
+const selectedProducts=document.createElement('div');
+selectedProducts.className='selected-products';
+$('compareCount').after(selectedProducts);
+function compareBar(){
+  $('compareBar').hidden=selected.size===0;
+  $('compareCount').textContent=selected.size+' selected';
+  $('compareButton').disabled=selected.size<2;
+  selectedProducts.replaceChildren();
+  for(const id of selected){
+    const name=productsById.get(id)?.name||id;
+    const remove=document.createElement('button');
+    remove.type='button';
+    remove.textContent=name+' ×';
+    remove.setAttribute('aria-label','Remove '+name+' from comparison');
+    remove.onclick=()=>{selected.delete(id);productGrid();$('productGrid').querySelector('[data-compare="'+CSS.escape(id)+'"]')?.focus()};
+    selectedProducts.append(remove);
+  }
+}
 $('productFilters').onclick=e=>{const b=e.target.closest('[data-filter]');if(!b)return;filter=b.dataset.filter;document.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('active',x===b));productGrid()};$('productSearch').addEventListener('input',productGrid);
 $('productGrid').addEventListener('change',e=>{if(!e.target.matches('[data-compare]'))return;const id=e.target.dataset.compare;if(e.target.checked)selected.add(id);else selected.delete(id);compareBar()});$('clearCompare').onclick=()=>{selected.clear();productGrid()};
 $('compareButton').onclick=()=>{if(selected.size<2)return;const ps=[...selected].map(id=>productsById.get(id));openDialog(`<h2>Compare the collection</h2><p>Illustrative positioning and packaging options, not confirmed product specifications.</p><div class="table-wrap"><table><thead><tr><th>Concept</th>${ps.map(p=>`<th>${esc(p.name)}</th>`).join('')}</tr></thead><tbody>${[['Packaging',p=>img(p.image,p.name,'style="width:100px;max-width:100%;height:125px;object-fit:cover"')],['Suggested use',p=>esc(p.use)],['Concept sizes',p=>esc(p.sizes.join(', '))],['Art direction',p=>esc(p.tone)]].map(([label,fn])=>`<tr><th>${label}</th>${ps.map(p=>`<td>${fn(p)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`)};
@@ -28,10 +70,21 @@ $('processTrack').innerHTML=D.process.map((p,i)=>`<article class="process-card">
 $('processPrev').onclick=()=>$('processTrack').scrollBy({left:-340,behavior:reduced?'instant':'smooth'});$('processNext').onclick=()=>$('processTrack').scrollBy({left:340,behavior:reduced?'instant':'smooth'});
 $('qualityAccordion').innerHTML=D.quality.map((q,i)=>`<details ${i===0?'open':''}><summary>${esc(q.title)}</summary><p>${esc(q.text)}</p></details>`).join('');
 $('recipeGrid').innerHTML=D.recipes.filter(r=>r.id!=='biryani').map(r=>`<article class="recipe-card reveal">${img(r.image,r.name+' inspiration','decoding="async"')}<div><span class="eyebrow">${esc(r.time)}</span><h3>${esc(r.name)}</h3><p>${esc(r.description)}</p><button class="text-link dark" data-recipe="${r.id}">View recipe ↗</button></div></article>`).join('');
-function recipe(id){const r=D.recipes.find(r=>r.id===id);if(!r)return;openDialog(`${img(r.image,r.name+' illustrative photograph','style="max-height:240px;object-fit:cover;margin-bottom:18px"')}<p class="eyebrow">${esc(r.time)} / Recipe inspiration</p><h2>${esc(r.name)}</h2><p>${esc(r.description)}</p><label>Servings <select id="servings">${[2,4,6,8].map(n=>`<option value="${n}" ${n===r.servings?'selected':''}>${n}</option>`).join('')}</select></label><h3>Ingredients</h3><ul id="ingredients"></ul><h3>Method</h3><ol>${r.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><p>Use the cooking guidance for your actual rice variety.</p><button class="btn forest-btn" data-product="${r.product}">Explore suggested ZARI concept ↗</button>`);const draw=()=>{const n=+$('servings').value;$('ingredients').innerHTML=r.ingredients.map(([a,b,c])=>`<li>${esc(a)} — ${Number((b*n/r.servings).toFixed(2))} ${esc(c)}</li>`).join('')};$('servings').onchange=draw;draw()}
+function recipe(id){const r=D.recipes.find(r=>r.id===id);if(!r)return;openDialog(`${img(r.image,r.name+' illustrative photograph','style="max-height:240px;object-fit:cover;margin-bottom:18px"')}<p class="eyebrow">${esc(r.time)} / Recipe inspiration</p><h2>${esc(r.name)}</h2><p>${esc(r.description)}</p><label>Servings <select id="servings">${[2,4,6,8].map(n=>`<option value="${n}" ${n===r.servings?'selected':''}>${n}</option>`).join('')}</select></label><h3>Ingredients</h3><ul id="ingredients"></ul><h3>Method</h3><ol>${r.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><p>Use the cooking guidance for your actual rice variety.</p><button class="btn forest-btn" data-product="${r.product}">Explore suggested ZARI concept ↗</button>`);const draw=()=>{const n=+$('servings').value;$('ingredients').innerHTML=r.ingredients.map(([a,b,c])=>`<li>${esc(a)} — ${Number((b*n/r.servings).toFixed(2))} ${esc(c)}</li>`).join('')};const servings=$('servings');
+const stepButtons=[-1,1].map(direction=>{
+  const button=document.createElement('button');
+  button.type='button';button.className='serving-step';
+  button.textContent=direction<0?'−':'+';
+  button.setAttribute('aria-label',direction<0?'Fewer servings':'More servings');
+  servings.insertAdjacentElement(direction<0?'beforebegin':'afterend',button);
+  button.onclick=()=>{servings.selectedIndex+=direction;servings.dispatchEvent(new Event('change'))};
+  return button;
+});
+servings.onchange=()=>{draw();stepButtons[0].disabled=servings.selectedIndex===0;stepButtons[1].disabled=servings.selectedIndex===servings.length-1};
+servings.onchange()}
 $('finderButtons').innerHTML=D.finder.map((f,i)=>`<button data-find="${i}" ${i===0?'class="active"':''}>${esc(f.name)}</button>`).join('');function find(i){const f=D.finder[i],p=productsById.get(f.product);document.querySelectorAll('[data-find]').forEach(b=>b.classList.toggle('active',+b.dataset.find===i));$('finderResult').innerHTML=`<div><strong>ZARI ${esc(p.name)}</strong><br><span class="small muted">${esc(f.reason)} · Illustrative recommendation</span></div><button class="btn" data-product="${p.id}">Discover concept ↗</button>`}if(D.finder.length)find(0);$('finderButtons').onclick=e=>{const b=e.target.closest('[data-find]');if(b)find(+b.dataset.find)};
 $('galleryGrid').innerHTML=D.gallery.map(([file,name],i)=>`<button class="gallery-item reveal" data-gallery="${i}">${img(file,name+' — generated concept','decoding="async"')}<span>${esc(name)} <b>↗</b></span></button>`).join('');
-function gallery(i){const [file,name]=D.gallery[i];openDialog(`<h2>${esc(name)}</h2>${img(file,name+' — concept image','class="gallery-large"')}<p class="small" style="margin-top:12px">AI-generated demonstration imagery.</p><div class="modal-actions"><button class="btn" data-gallery="${(i+D.gallery.length-1)%D.gallery.length}">← Previous</button><button class="btn" data-gallery="${(i+1)%D.gallery.length}">Next →</button></div>`)}
+function gallery(i){const [file,name]=D.gallery[i];openDialog(`<p class="eyebrow">${i+1} / ${D.gallery.length}</p><h2>${esc(name)}</h2>${img(file,name+' — concept image','class="gallery-large"')}<p class="small" style="margin-top:12px">AI-generated demonstration imagery.</p><div class="modal-actions"><button class="btn" data-gallery="${(i+D.gallery.length-1)%D.gallery.length}">← Previous</button><button class="btn" data-gallery="${(i+1)%D.gallery.length}">Next →</button></div>`)}
 $('partnerGrid').innerHTML=D.partners.map(p=>`<article class="partner-card reveal"><span class="partner-symbol">${p.symbol}</span><p class="eyebrow">Business / ZARI</p><h3>${esc(p.title)}</h3><p>${esc(p.text)}</p><button class="text-link dark" data-inquiry="${p.name}">Express interest ↗</button></article>`).join('');
 let inquirySource='Website';
 function inquiry(type,product=''){openDialog(`<p class="eyebrow">Business inquiries</p><h2>${esc(type)}</h2><p>Share your requirements with the ZARI sales desk for pricing, samples or distribution.</p><form id="inquiryForm"><div class="form-grid"><label>Inquiry type<select name="type">${['Wholesale','Distribution','Samples','General inquiry','Bulk purchase','Quotation request','Contact'].map(t=>`<option ${t===type?'selected':''}>${t}</option>`).join('')}</select></label><label>Product<select name="product"><option>Not specified</option>${D.products.map(p=>`<option ${p.id===product?'selected':''}>${esc(p.name)}</option>`).join('')}</select></label><label>Your name<input required name="name" maxlength="100" placeholder="Your name" autocomplete="off"></label><label>Company<input name="company" maxlength="150" placeholder="Sample business" autocomplete="off"></label><label>Email<input required type="email" maxlength="254" name="email" placeholder="demo@example.com" autocomplete="off"></label><label>Business phone<input type="tel" name="phone" maxlength="40"></label><label>WhatsApp (optional)<input type="tel" name="whatsapp" maxlength="40"></label><label>Business type<input maxlength="100" name="businessType"></label><label>City<input maxlength="100" name="city"></label><label>State<input maxlength="100" name="state"></label><label>Country<input maxlength="100" name="country"></label><label>Region<input name="region" maxlength="150" placeholder="City / state" autocomplete="off"></label><label>Estimated quantity<input name="quantity" maxlength="100" placeholder="e.g. 50 packs"></label><label>Preferred pack size<select name="pack"><option>Not sure</option><option>1 kg</option><option>5 kg</option><option>10 kg</option><option>25 kg</option></select></label><label class="full">Message<textarea name="message" maxlength="1500" placeholder="Tell us about your requirements."></textarea></label><label class="full checkbox-row"><input type="checkbox" required> I agree that ZARI may use these details to respond to my inquiry.</label></div><div class="modal-actions"><button class="btn forest-btn" type="submit">Send inquiry ↗</button></div></form>`);const id = crypto.randomUUID();
