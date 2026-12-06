@@ -4,9 +4,9 @@ import {connectDatabaseEmulator,getDatabase,ref,get,update,query,orderByKey,limi
 export type Data=Record<string,any>;
 export type Row=Data & {id:string};
 export type Role='Owner'|'Content Manager'|'Sales Manager'|'Analytics Viewer';
-export const pages=['Dashboard','Live Rice Rates','Products','Business Inquiries','Quotations','Website Editor','Analytics','Revenue Tracker','Recipes & Recommendations','Notifications','Business Settings'] as const;
+export const pages=['Dashboard','Quotation Rates','Products','Business Inquiries','Quotations','Website Editor','Analytics','Revenue Tracker','Recipes & Recommendations','Notifications','Business Settings'] as const;
 export type Page=typeof pages[number];
-export const permitted=(role:Role,p:Page)=>role==='Owner'||['Dashboard','Notifications'].includes(p)||(role==='Sales Manager'&&['Business Inquiries','Quotations','Revenue Tracker','Analytics'].includes(p))||(role==='Content Manager'&&['Live Rice Rates','Products','Website Editor','Recipes & Recommendations'].includes(p))||(role==='Analytics Viewer'&&p==='Analytics');
+export const permitted=(role:Role,p:Page)=>role==='Owner'||['Dashboard','Notifications'].includes(p)||(role==='Sales Manager'&&['Business Inquiries','Quotations','Revenue Tracker','Analytics'].includes(p))||(role==='Content Manager'&&['Quotation Rates','Products','Website Editor','Recipes & Recommendations'].includes(p))||(role==='Analytics Viewer'&&p==='Analytics');
 const databaseURL='https://zari-rice-default-rtdb.asia-southeast1.firebasedatabase.app';
 export const services=(async()=>{
  const local=import.meta.env.DEV&&import.meta.env.VITE_USE_EMULATORS==='true'&&['127.0.0.1','localhost'].includes(location.hostname);

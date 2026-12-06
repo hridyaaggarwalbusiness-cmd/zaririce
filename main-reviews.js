@@ -61,7 +61,7 @@
     setInterval(() => {
       const box=track.getBoundingClientRect();
       if (!held && !document.hidden && !motion.matches && box.top<innerHeight && box.bottom>0) advance();
-    },1500);
+    },2500);
   }
   rotate(brandTrack);
   rotate(customerTrack);

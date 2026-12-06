@@ -91,5 +91,11 @@
 .main-ratings .main-review-track{min-width:0;border-inline-start:1px solid #b39a623f;overflow:hidden;cursor:pointer}
 .main-ratings .main-review-track article{padding:12px clamp(18px,3vw,42px);display:flex;flex-direction:column;justify-content:center;overflow-wrap:anywhere}
 .main-ratings .main-review-track footer{background:transparent;padding:0;text-transform:uppercase;letter-spacing:.09em;font-size:.76rem}
-.main-ratings .brand-board{background:linear-gradient(115deg,#173d2cee,#102b21f5),url('assets/paddy.webp') center/cover}
+.main-ratings .brand-board{background:#fbf3e3;color:#513323;border:1px solid #d4bd94;border-radius:14px;box-shadow:0 8px 28px #56361b0c;position:relative;isolation:isolate}
+.main-ratings .brand-board::before{content:"";position:absolute;left:0;top:18%;bottom:18%;width:4px;background:#a57938;border-radius:0 4px 4px 0}
+.main-ratings .brand-board .eyebrow,.main-ratings .brand-board footer{color:#805822}
+.main-ratings .brand-board h3,.main-ratings .brand-board blockquote{color:#513323}
+.main-ratings .brand-board .small{color:#655340}
+.main-ratings .brand-board .main-review-track{border-color:#c4ab7f}
+.main-ratings .brand-board blockquote{font-style:italic}
 @media(max-width:700px){.main-ratings .main-review-board{grid-template-columns:minmax(0,1fr)}.main-ratings .main-review-track{border-inline-start:0;border-top:1px solid #b39a6260}.main-ratings .main-review-track article{padding:20px 0}}
