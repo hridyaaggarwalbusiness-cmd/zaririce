@@ -35,6 +35,17 @@ async function main() {
   const additions = require('../business-rules.json');
   await api(rulesUrl,'PUT',{rules:{...existing.rules,...additions}});
   console.log('Business database rules installed');
+  // Move previously submitted reviews once, after retiring the visitor inbox rule.
+  const inbox=(await api(db+'/zariBusiness/reviewInbox.json')).data || {};
+  const moves={};
+  for(const [key,review] of Object.entries(inbox)){
+    const {author,score,comment,createdAt}=review;
+    if(typeof author!=='string'||typeof comment!=='string'||!Number.isInteger(score)||score<1||score>5)continue;
+    const id=require('node:crypto').createHash('sha256').update('legacy-review:'+key).digest('hex');
+    moves['customerReviews/'+id]={author,score,comment,createdAt};
+    moves['reviewInbox/'+key]=null;
+  }
+  if(Object.keys(moves).length)await api(db+'/zariBusiness.json','PATCH',moves);
   const event=JSON.parse(require('node:fs').readFileSync(process.env.GITHUB_EVENT_PATH,'utf8'));
   const emails=(event.inputs?.staff || '').split(',').map(e=>e.trim().toLowerCase()).filter(Boolean);
   if (!emails.length) return;

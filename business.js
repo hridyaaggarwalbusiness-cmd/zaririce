@@ -27,5 +27,16 @@ const ZariBusiness = (() => {
     const response=await fetch(url,{method:'PATCH',body:JSON.stringify({['inquiries/'+id]:item,['submissionClock/'+user.uid]:{'.sv':'timestamp'}})});
     if(!response.ok)throw Error('Please wait one minute before submitting another request.');
   }
-  return {request, write, identity, submitInquiry, imagesURL:base + "images.json", ratesURL:base + "rates.json"};
+  async function publishReview(id,review){
+    const user=await identity();
+    const timestamp={'.sv':'timestamp'};
+    const url=new URL(base.slice(0,-1)+'.json');
+    url.searchParams.set('auth',await user.getIdToken());
+    const response=await fetch(url,{method:'PATCH',body:JSON.stringify({
+      ['customerReviews/'+id]:{...review,createdAt:timestamp},
+      ['reviewClock/'+user.uid]:{id,at:timestamp}
+    })});
+    if(!response.ok)throw Error('Your review could not be posted. Please wait a minute and try again.');
+  }
+  return {request, write, identity, submitInquiry, publishReview, imagesURL:base + "images.json", ratesURL:base + "rates.json"};
 })();

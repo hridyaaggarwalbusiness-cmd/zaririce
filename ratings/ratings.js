@@ -13,8 +13,9 @@ async function loadReviews() {
   const summary = document.querySelector('#summary');
   try {
     const data = await ZariBusiness.request('customerReviews');
-    const reviews = Object.values(data || {}).sort((a,b) => b.createdAt-a.createdAt);
-    if (!reviews.length) { summary.textContent = 'No ratings yet. Be the first to share your experience.'; return; }
+    const reviews = Object.entries(data || {}).map(([id,r])=>({...r,id})).sort((a,b) => b.createdAt-a.createdAt);
+    if(reviews.some(r=>r.id===new URLSearchParams(location.search).get('review')))document.querySelector('#result').textContent='Your review is live.';
+    if (!reviews.length) { document.querySelector('#first-review').hidden=false;summary.textContent = 'No ratings yet.'; return; }
     const average = reviews.reduce((n,r) => n+r.score,0)/reviews.length;
     summary.textContent = average.toFixed(1)+' out of 5 · '+reviews.length+' '+(reviews.length===1?'review':'reviews');
     displayReviews(reviews);
@@ -79,9 +80,10 @@ form.addEventListener('submit',async e => {
   if(!author || comment.length<5){result.textContent='Enter a display name and at least five characters of feedback.';return;}
   button.disabled=true;result.textContent='Sending…';
   try{
-    const user=await ZariBusiness.identity();
-    await ZariBusiness.write('reviewInbox/'+user.uid,{author,comment,score:Number(form.elements.score.value),createdAt:{'.sv':'timestamp'}},await user.getIdToken());
-    form.reset();highlight();result.textContent='Thank you. Your review has been sent for moderation.';
-  }catch{result.textContent='Could not submit. You can have one review awaiting moderation at a time. Please try again later.';}
+    const id=crypto.randomUUID();
+    await ZariBusiness.publishReview(id,{author,comment,score:Number(form.elements.score.value)});
+    form.reset();highlight();result.textContent='Your review is live.';
+    location.replace(location.pathname+'?review='+encodeURIComponent(id)+'#feedback');
+  }catch(error){result.textContent=error.message||'Could not publish. Please try again.';}
   finally{button.disabled=false;}
 });

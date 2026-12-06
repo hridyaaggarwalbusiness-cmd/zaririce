@@ -238,10 +238,10 @@
         }
       }
     },
-    "reviewInbox": {
-      ".read": "auth != null && auth.token.email_verified == true && root.child('zariAccess/members').child(auth.uid).child('email').val() == auth.token.email && (root.child('zariAccess/members').child(auth.uid).child('role').val() == 'Owner')",
-      "$uid": {
-        ".write": "(auth != null && auth.token.email_verified == true && root.child('zariAccess/members').child(auth.uid).child('email').val() == auth.token.email && (root.child('zariAccess/members').child(auth.uid).child('role').val() == 'Owner')) && !newData.exists() || (auth != null && auth.uid==$uid && !data.exists() && newData.exists())",
+    "customerReviews": {
+      ".read": true,
+      "$id": {
+        ".write": "((auth != null && auth.token.email_verified == true && root.child('zariAccess/members').child(auth.uid).child('email').val() == auth.token.email && (root.child('zariAccess/members').child(auth.uid).child('role').val() == 'Owner')) && !newData.exists()) || (auth != null && !data.exists() && newData.exists() && newData.parent().parent().child('reviewClock').child(auth.uid).child('id').val()==$id && newData.parent().parent().child('reviewClock').child(auth.uid).child('at').val()==now)",
         ".validate": "newData.hasChildren(['author','comment','score','createdAt'])",
         "author": {
           ".validate": "newData.isString() && newData.val().length>0 && newData.val().length<=60"
@@ -260,10 +260,18 @@
         }
       }
     },
-    "customerReviews": {
-      ".read": true,
-      "$id": {
-        ".write": "auth != null && auth.token.email_verified == true && root.child('zariAccess/members').child(auth.uid).child('email').val() == auth.token.email && (root.child('zariAccess/members').child(auth.uid).child('role').val() == 'Owner')"
+    "reviewClock": {
+      "$uid": {
+        ".write": "auth!=null && auth.uid==$uid && newData.hasChildren(['id','at']) && newData.child('at').val()==now && (!data.exists() || now-data.child('at').val()>=60000)",
+        "id": {
+          ".validate": "newData.isString() && newData.val().matches(/^[a-f0-9-]{36}$/)"
+        },
+        "$other": {
+          ".validate": false
+        },
+        "at": {
+          ".validate": "newData.val()==now"
+        }
       }
     }
   },
