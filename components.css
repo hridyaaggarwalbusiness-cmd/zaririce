@@ -89,3 +89,93 @@ body.reduce-motion :is(.hero h1>*,.hero-actions,.campaign-copy.shown h2,#nav nav
 #collection .compare-bar{flex-wrap:wrap}
 #dialog [type=submit]:disabled::after{content:'…';margin-inline-start:.25em}
 #collection .compare-bar[hidden]{display:none}
+
+@font-face {
+  font-family: "Bricolage Grotesque";
+  src: url("assets/type/bricolage-grotesque-latin-wght-normal.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Instrument Serif";
+  src: url("assets/type/instrument-serif-latin-400-italic.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+/* A two-voice masthead, carried through the catalogue and editorial headings. */
+#home h1, .section-heading h2, #quality h2, .journey-intro h2, #dialog h2,
+#collection .product-body h3, #taste .recipe-card h3, #partners .partner-card h3,
+#ratings .main-review-heading h3 {
+  font-family: "Bricolage Grotesque", system-ui, sans-serif;
+  font-weight: 600;
+  letter-spacing: -.055em;
+  line-height: .98;
+}
+#home h1 { font-weight: 700; letter-spacing: -.07em; line-height: .90; }
+#home h1 em, .section-heading h2 em, #quality h2 em, .journey-intro h2 em {
+  font-family: "Instrument Serif", Georgia, serif;
+  font-weight: 400;
+  letter-spacing: -.028em;
+}
+#home h1 em { font-size: .82em; }
+#home .eyebrow i, .section-heading .eyebrow i {
+  width: 30px;
+  height: 2px;
+  transform: none;
+}
+#home .hero-desc { line-height: 1.55; max-width: 39ch; }
+#nav .nav-cta, #home .gold, #partners .forest-btn, #ratings .forest-btn {
+  background: var(--deep);
+  border-color: var(--deep);
+  color: var(--paper);
+  border-radius: 100px;
+  padding: 5px 5px 5px 18px;
+  min-height: 40px;
+  gap: 14px;
+}
+:is(#nav .nav-cta, #home .gold, #partners .forest-btn, #ratings .forest-btn) > span {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  background: var(--ivory);
+  color: var(--deep);
+  border-radius: 50%;
+  font-size: 16px;
+}
+@media (min-width: 1020px) {
+  #nav nav {
+    gap: 0;
+    padding: 3px;
+    border: 1px solid var(--edge);
+    border-radius: 100px;
+  }
+  #nav nav a { padding: 8px 14px; border-radius: inherit; }
+  #nav nav a:hover, #nav nav a[aria-current=true] { background: var(--paper); color: var(--deep); }
+  #nav nav a::after { display: none; }
+}
+
+#collection .collection-tools { border-block: 1px solid var(--line); padding-block: 14px; }
+#collection .filters { border: 0; padding: 0; gap: 6px; }
+#collection .filters button { border: 1px solid var(--line); border-radius: 30px; padding-inline: 15px; }
+#collection .filters button.active { background: var(--deep); color: var(--paper); border-color: var(--deep); }
+#collection .search { border-radius: 30px; background: var(--paper); }
+#collection .product-card { display: flex; flex-direction: column; border-radius: 12px; }
+#collection .product-body { flex: 1; gap: 12px; }
+#collection .product-body h3 { font-size: clamp(1.6rem, 2.4vw, 2.6rem); margin: 0; }
+#collection .product-body small { color: var(--muted); }
+#collection .product-num { background: var(--paper); color: var(--deep); border-radius: 20px; padding: 6px 10px; }
+#collection .product-actions .text-link { font-weight: 650; }
+#collection .product-actions .text-link span { border: 1px solid var(--edge); border-radius: 50%; padding: 2px 5px; }
+#taste .recipe-card h3, #partners .partner-card h3 { line-height: 1.06; }
+#partners .partner-symbol { display: grid; place-items: center; width: 46px; height: 46px; border: 1px solid currentColor; border-radius: 50%; }
+#partners .partner-card:hover .partner-symbol { color: inherit; }
+#ratings .main-review-heading h3 { line-height: 1.08; }
+@media (max-width: 480px) {
+  #nav .nav-cta { gap: 8px; padding-left: 12px; }
+  #home h1 { font-size: clamp(54px, 14vw, 68px); }
+  #home h1 em { margin-top: 9px; }
+  #collection .filters button { padding-inline: 12px; }
+}
