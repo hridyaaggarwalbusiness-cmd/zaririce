@@ -34,3 +34,5 @@ Each sheet contains four labelled browser captures. The desktop viewport was 144
 Runtime files changed in this release are `index.html`, `app.js`, `styles.css` and the new `exhibition.css`. The existing Firebase Hosting workflow now packages the exhibition stylesheet in both the storefront and the admin preview. The screenshot sheets and this index are in `docs/reconstruction/`.
 
 No separate visual-reference files accompanied the written reconstruction brief. The quality comparison uses the deployed baseline. Browser coverage is Chromium, with responsive emulation for smaller screens. Business-write verification uses the Firebase emulators.
+
+In four alternating cold Chromium contexts per version and width, median local first contentful paint at 390 px went from 654 ms to 548 ms. At 1440 px it went from 616 ms to 590 ms. These local measurements vary with hardware and network conditions.
