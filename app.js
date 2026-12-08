@@ -19,6 +19,14 @@ $('closeDialog').onclick=closeDialog;dialog.addEventListener('click',e=>{if(e.ta
 function motion(){document.body.classList.toggle('reduce-motion',reduced);$('motionBtn').textContent=reduced?'Enable motion':'Reduce motion';$('motionBtn').setAttribute('aria-pressed',String(reduced));requestUpdate()}
 $('motionBtn').onclick=()=>{reduced=!reduced;motion()};motion();
 $('menuToggle').onclick=()=>{const open=$('mainNav').classList.toggle('open');$('menuToggle').setAttribute('aria-expanded',String(open));if(open)$('mainNav').querySelector('a')?.focus()};$('mainNav').addEventListener('click',e=>{if(e.target.closest('a')){$('mainNav').classList.remove('open');$('menuToggle').setAttribute('aria-expanded','false')}});
+const navSentinel=document.querySelector('.demo-strip');
+new IntersectionObserver(([entry])=>$('nav').classList.toggle('compact',!entry.isIntersecting)).observe(navSentinel);
+$('nav').addEventListener('keydown',event=>{
+  if(event.key!=='Tab'||!$('mainNav').classList.contains('open'))return;
+  const first=$('mainNav').querySelector('a'),last=$('menuToggle');
+  if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus()}
+  else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus()}
+});
 function dismissMenu(restoreFocus){
   if(!$('mainNav').classList.contains('open'))return;
   $('menuToggle').click();
@@ -60,7 +68,7 @@ const sectionObserver=new IntersectionObserver(entries=>{for(const e of entries)
 function productGrid(){const q=$('productSearch').value.trim().toLowerCase();const p=D.products.filter(p=>p.catalogue!==false&&(filter==='all'||p.kind===filter)&&[p.name,p.summary,p.use,p.label].join(' ').toLowerCase().includes(q));$('clearSearch').hidden=!$('productSearch').value;
   $('catalogueCount').textContent=p.length+' '+(p.length===1?'variety':'varieties');
   document.querySelectorAll('#productFilters button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter===filter)));
-  $('productGrid').innerHTML=p.length?p.map(x=>`<article class="product-card reveal"><button class="product-art" data-product="${x.id}" aria-label="View ZARI ${esc(x.name)}"><span class="product-num">0${D.products.indexOf(x)+1} / ZARI</span>${img(x.image,'ZARI '+x.name+' concept packaging','decoding="async"')}</button><div class="product-body"><small>${esc(x.label)}</small><h3>${esc(x.name)}</h3><p>${esc(x.summary)}</p><div class="product-actions"><button class="text-link dark" data-product="${x.id}">View details <span>↗</span></button><label class="compare-check" ${x.comparison===false?'hidden':''}><input type="checkbox" data-compare="${x.id}" ${selected.has(x.id)?'checked':''}> Compare</label></div></div></article>`).join(''):'<div class="empty-products"><p>No products match your search. Try another term.</p><button type="button" class="btn" data-reset-search>Reset filters</button></div>';observeReveals();compareBar()}
+  $('productGrid').innerHTML=p.length?p.map(x=>`<article class="product-card reveal"><button class="product-art" data-product="${x.id}" aria-label="View ZARI ${esc(x.name)}"><span class="product-num">0${D.products.indexOf(x)+1} / ZARI</span>${img(x.image,'ZARI '+x.name+' concept packaging','loading="lazy" decoding="async"')}</button><div class="product-body"><small>${esc(x.label)}</small><h3>${esc(x.name)}</h3><p>${esc(x.summary)}</p><div class="product-actions"><button class="text-link dark" data-product="${x.id}">View details <span>↗</span></button><label class="compare-check" ${x.comparison===false?'hidden':''}><input type="checkbox" data-compare="${x.id}" ${selected.has(x.id)?'checked':''}> Compare</label></div></div></article>`).join(''):'<div class="empty-products"><p>No products match your search. Try another term.</p><button type="button" class="btn" data-reset-search>Reset filters</button></div>';observeReveals();compareBar()}
 const selectedProducts=document.createElement('div');
 selectedProducts.className='selected-products';
 $('compareCount').after(selectedProducts);
@@ -73,7 +81,7 @@ function compareBar(){
     const name=productsById.get(id)?.name||id;
     const remove=document.createElement('button');
     remove.type='button';
-    remove.textContent=name+' ×';
+    remove.innerHTML=img(productsById.get(id).image,'ZARI '+name+' concept packaging')+'<span>'+esc(name)+' ×</span>';
     remove.setAttribute('aria-label','Remove '+name+' from comparison');
     remove.onclick=()=>{selected.delete(id);productGrid();$('productGrid').querySelector('[data-compare="'+CSS.escape(id)+'"]')?.focus()};
     selectedProducts.append(remove);
@@ -87,13 +95,13 @@ $('productGrid').addEventListener('click',e=>{
 });
 $('productFilters').onclick=e=>{const b=e.target.closest('[data-filter]');if(!b)return;filter=b.dataset.filter;document.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('active',x===b));productGrid()};$('productSearch').addEventListener('input',productGrid);
 $('productGrid').addEventListener('change',e=>{if(!e.target.matches('[data-compare]'))return;const id=e.target.dataset.compare;if(e.target.checked)selected.add(id);else selected.delete(id);compareBar()});$('clearCompare').onclick=()=>{selected.clear();productGrid()};
-$('compareButton').onclick=()=>{if(selected.size<2)return;const ps=[...selected].map(id=>productsById.get(id));openDialog(`<h2>Compare the collection</h2><p>Illustrative positioning and packaging options, not confirmed product specifications.</p><div class="table-wrap"><table><thead><tr><th>Concept</th>${ps.map(p=>`<th>${esc(p.name)}</th>`).join('')}</tr></thead><tbody>${[['Packaging',p=>img(p.image,p.name,'style="width:100px;max-width:100%;height:125px;object-fit:cover"')],['Suggested use',p=>esc(p.use)],['Concept sizes',p=>esc(p.sizes.join(', '))],['Art direction',p=>esc(p.tone)]].map(([label,fn])=>`<tr><th>${label}</th>${ps.map(p=>`<td>${fn(p)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`)};
+$('compareButton').onclick=()=>{if(selected.size<2)return;const ps=[...selected].map(id=>productsById.get(id));openDialog(`<h2>Compare the collection</h2><p>Illustrative positioning and packaging options, not confirmed product specifications.</p><div class="table-wrap"><table><thead><tr><th>Concept<br>Packaging</th>${ps.map(p=>`<th scope="col">${img(p.image,p.name,'class="comparison-pack"')}<span>${esc(p.name)}</span></th>`).join('')}</tr></thead><tbody>${[['Suggested use',p=>esc(p.use)],['Concept sizes',p=>esc(p.sizes.join(', '))],['Art direction',p=>esc(p.tone)]].map(([label,fn])=>`<tr><th>${label}</th>${ps.map(p=>`<td>${fn(p)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`)};
 function showProduct(id){const p=productsById.get(id);if(!p)return;openDialog(`<div class="modal-product"><figure class="product-plate">${img(p.image,'Concept ZARI '+p.name)}</figure><div class="specification"><p class="eyebrow">${esc(p.label)}</p><h2>${esc(p.name)}</h2><p>${esc(p.description)}</p><dl class="spec-sheet"><div><dt>Suggested use</dt><dd>${esc(p.use)}</dd></div><div><dt>Concept sizes</dt><dd class="pack-list">${p.sizes.map(size=>`<span>${esc(size)}</span>`).join('')}</dd></div></dl><p class="small muted">Demonstration product; final availability and specifications require approval.</p><div class="modal-actions"><button class="btn forest-btn" data-inquiry="Wholesale" data-product-ref="${p.id}">Request quotation ↗</button><button class="btn" ${p.samples===false?'hidden':''} data-inquiry="Samples" data-product-ref="${p.id}">Request sample</button></div></div></div>`)}
 $('processTrack').innerHTML=D.process.map((p,i)=>`<article class="process-card"><button class="process-view" data-process="${i}" aria-label="View ${esc(p.title)} photograph">${img(p.image,'Illustrative '+p.title,'decoding="async"')}</button><div><p class="eyebrow">0${i+1} / The process</p><h3>${esc(p.title)}</h3><p>${esc(p.text)}</p></div></article>`).join('');
 $('processPrev').onclick=()=>$('processTrack').scrollBy({left:-340,behavior:reduced?'instant':'smooth'});$('processNext').onclick=()=>$('processTrack').scrollBy({left:340,behavior:reduced?'instant':'smooth'});
 $('qualityAccordion').innerHTML=D.quality.map((q,i)=>`<details ${i===0?'open':''}><summary>${esc(q.title)}</summary><p>${esc(q.text)}</p></details>`).join('');
 $('recipeGrid').innerHTML=D.recipes.filter(r=>r.id!=='biryani').map(r=>`<article class="recipe-card reveal">${img(r.image,r.name+' inspiration','decoding="async"')}<div><span class="eyebrow">${esc(r.time)}</span><h3>${esc(r.name)}</h3><p>${esc(r.description)}</p><button class="text-link dark" data-recipe="${r.id}">View recipe ↗</button></div></article>`).join('');
-function recipe(id){const r=D.recipes.find(r=>r.id===id);if(!r)return;openDialog(`<article class="recipe-spread"><header>${img(r.image,r.name+' illustrative photograph','style="max-height:240px;object-fit:cover;margin-bottom:18px"')}<p class="eyebrow">${esc(r.time)} / Recipe inspiration</p><h2>${esc(r.name)}</h2><p>${esc(r.description)}</p></header><div class="recipe-columns"><section><h3>Ingredients</h3><label>Servings <select id="servings">${[2,4,6,8].map(n=>`<option value="${n}" ${n===r.servings?'selected':''}>${n}</option>`).join('')}</select></label><ul id="ingredients"></ul></section><section><h3>Method</h3><ol>${r.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol></section></div><p>Use the cooking guidance for your actual rice variety.</p><button class="btn forest-btn" data-product="${r.product}">Explore suggested ZARI concept ↗</button></article>`);const draw=()=>{const n=+$('servings').value;$('ingredients').innerHTML=r.ingredients.map(([a,b,c])=>`<li><span>${esc(a)}</span><strong>${Number((b*n/r.servings).toFixed(2))} ${esc(c)}</strong></li>`).join('')};const servings=$('servings');
+function recipe(id){const r=D.recipes.find(r=>r.id===id);if(!r)return;openDialog(`<article class="recipe-spread"><header>${img(r.image,r.name+' illustrative photograph','style="max-height:240px;object-fit:cover;margin-bottom:18px"')}<p class="eyebrow">${esc(r.time)} / Recipe inspiration</p><h2>${esc(r.name)}</h2><p>${esc(r.description)}</p></header><div class="recipe-columns"><section><h3>Ingredients</h3><label>Servings <select id="servings">${[2,4,6,8].map(n=>`<option value="${n}" ${n===r.servings?'selected':''}>${n}</option>`).join('')}</select></label><ul id="ingredients"></ul></section><section><h3>Method</h3><ol>${r.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol></section></div><p>Use the cooking guidance for your actual rice variety.</p><div class="recipe-pairing">${productsById.has(r.product)?img(productsById.get(r.product).image,productsById.get(r.product).name):''}<div><strong>${esc(productsById.get(r.product)?.name)}</strong><button class="btn forest-btn" data-product="${r.product}">Explore suggested ZARI concept ↗</button></div></div></article>`);const draw=()=>{const n=+$('servings').value;$('ingredients').innerHTML=r.ingredients.map(([a,b,c])=>`<li><span>${esc(a)}</span><strong>${Number((b*n/r.servings).toFixed(2))} ${esc(c)}</strong></li>`).join('')};const servings=$('servings');
 const stepButtons=[-1,1].map(direction=>{
   const button=document.createElement('button');
   button.type='button';button.className='serving-step';
@@ -106,19 +114,19 @@ const stepButtons=[-1,1].map(direction=>{
 servings.onchange=()=>{draw();stepButtons[0].disabled=servings.selectedIndex===0;stepButtons[1].disabled=servings.selectedIndex===servings.length-1};
 servings.onchange()}
 $('finderButtons').innerHTML=D.finder.map((dish,i)=>{
-  const product=productsById.get(dish.product);
   const recipe=D.recipes.find(r=>r.product===dish.product);
-  const photo=recipe?.image||product?.image;
-  return `<button data-find="${i}" aria-pressed="false">${photo?img(photo,recipe?recipe.name:product.name):''}<span>${esc(dish.name)}</span><i aria-hidden="true">✓</i></button>`;
+  const photo=recipe?.image||'food-real.webp';
+  return `<button data-find="${i}" aria-pressed="false">${img(photo,recipe?.name||dish.name,'loading="lazy"')}<span>${esc(dish.name)}</span><i aria-hidden="true">✓</i></button>`;
 }).join('');
 function find(i){
   const dish=D.finder[i],product=productsById.get(dish.product);
+  const meal=D.recipes.find(r=>r.product===dish.product);
   if(!product)return;
   for(const button of $('finderButtons').children){
     const current=Number(button.dataset.find)===i;
     button.classList.toggle('active',current);button.setAttribute('aria-pressed',String(current));
   }
-  $('finderResult').innerHTML=`${img(product.image,'ZARI '+product.name+' concept packaging')}<div><strong>ZARI ${esc(product.name)}</strong><p>${esc(dish.reason)}</p><small>Illustrative recommendation</small></div><button class="btn" data-product="${esc(product.id)}">Discover concept ↗</button>`;
+  $('finderResult').innerHTML=`<figure class="selected-meal">${img(meal?.image||'food-real.webp',meal?.name||dish.name)}<figcaption>${esc(dish.name)}</figcaption></figure><div class="rice-pairing">${img(product.image,'ZARI '+product.name+' concept packaging')}<div><strong>ZARI ${esc(product.name)}</strong><p>${esc(dish.reason)}</p><small>Illustrative recommendation</small></div><button class="btn" data-product="${esc(product.id)}">Discover concept ↗</button></div>`;
 }
 $('finderResult').setAttribute('aria-live','polite');
 if(D.finder.length)find(0);
@@ -144,6 +152,41 @@ $('partnerGrid').innerHTML=D.partners.map(p=>`<article class="partner-card revea
 let inquirySource='Website';
 function inquiry(type,product=''){openDialog(`<p class="eyebrow">Business inquiries</p><h2>${esc(type)}</h2><p>Share your requirements with the ZARI sales desk for pricing, samples or distribution.</p><form id="inquiryForm"><fieldset class="form-grid"><legend>Product requirements</legend><label>Inquiry type<select name="type">${['Wholesale','Distribution','Samples','General inquiry','Bulk purchase','Quotation request','Contact'].map(t=>`<option ${t===type?'selected':''}>${t}</option>`).join('')}</select></label><label>Product<select name="product"><option>Not specified</option>${D.products.map(p=>`<option ${p.id===product?'selected':''}>${esc(p.name)}</option>`).join('')}</select></label></fieldset><fieldset class="form-grid"><legend>Contact details</legend><label>Your name<input required name="name" maxlength="100" placeholder="Your name" autocomplete="off"></label><label>Company<input name="company" maxlength="150" placeholder="Sample business" autocomplete="off"></label><label>Email<input required type="email" maxlength="254" name="email" placeholder="demo@example.com" autocomplete="off"></label><label>Business phone<input type="tel" name="phone" maxlength="40"></label><label>WhatsApp (optional)<input type="tel" name="whatsapp" maxlength="40"></label><label>Business type<input maxlength="100" name="businessType"></label><label>City<input maxlength="100" name="city"></label><label>State<input maxlength="100" name="state"></label><label>Country<input maxlength="100" name="country"></label><label>Region<input name="region" maxlength="150" placeholder="City / state" autocomplete="off"></label></fieldset><fieldset class="form-grid"><legend>Order details</legend><label>Estimated quantity<input name="quantity" maxlength="100" placeholder="e.g. 50 packs"></label><label>Preferred pack size<select name="pack"><option>Not sure</option><option>1 kg</option><option>5 kg</option><option>10 kg</option><option>25 kg</option></select></label><label class="full">Message<textarea name="message" maxlength="1500" placeholder="Tell us about your requirements."></textarea></label><label class="full checkbox-row"><input type="checkbox" required> I agree that ZARI may use these details to respond to my inquiry.</label></fieldset><p class="delivery-status" role="status"></p><div class="modal-actions"><button class="btn forest-btn" type="submit">Send inquiry ↗</button></div></form>`);const id = crypto.randomUUID();
   const inquiryForm=$('inquiryForm');
+  const stages=Array.from(inquiryForm.querySelectorAll('fieldset'));
+  const review=document.createElement('fieldset');
+  review.className='form-grid order-review';
+  review.innerHTML='<legend>Review inquiry</legend><dl></dl>';
+  inquiryForm.querySelector('.delivery-status').before(review);
+  stages.push(review);
+  const controls=inquiryForm.querySelector('.modal-actions'),send=controls.querySelector('[type=submit]');
+  const previous=document.createElement('button'),next=document.createElement('button'),progress=document.createElement('p');
+  progress.className='inquiry-progress';progress.setAttribute('role','status');
+  inquiryForm.prepend(progress);
+  for(const button of [previous,next]){button.type='button';button.className='btn';controls.insertBefore(button,send)}
+  previous.textContent='Back';next.textContent='Continue →';
+  let stage=0;
+  function showStage(index,focus=true){
+    stage=index;
+    stages.forEach((panel,i)=>panel.hidden=i!==stage);
+    const title=stages[stage].querySelector('legend');
+    progress.textContent=(stage+1)+' / '+stages.length+' · '+title.textContent;
+    progress.style.setProperty('--completion',(stage+1)/stages.length*100+'%');
+    previous.hidden=stage===0;next.hidden=stage===stages.length-1;send.hidden=!next.hidden;
+    if(!send.hidden){
+      const values=Array.from(inquiryForm.elements).filter(el=>el.name&&el.value.trim());
+      review.querySelector('dl').innerHTML=values.map(el=>'<div><dt>'+esc(el.labels?.[0]?.firstChild?.textContent||el.name)+'</dt><dd>'+esc(el.value)+'</dd></div>').join('');
+    }
+    if(focus){title.tabIndex=-1;title.focus();dialog.scrollTop=0}
+  }
+  function advance(){
+    for(const field of stages[stage].elements){if(!field.reportValidity())return}
+    showStage(Math.min(stage+1,stages.length-1));
+  }
+  previous.onclick=()=>showStage(stage-1);next.onclick=advance;
+  inquiryForm.addEventListener('keydown',e=>{
+    if(e.key==='Enter'&&e.target.tagName==='INPUT'&&stage<stages.length-1){e.preventDefault();advance()}
+  });
+  showStage(0,false);
   function updateError(field){
     if(!field.labels?.length)return;
     const label=field.labels[0];
@@ -157,11 +200,12 @@ function inquiry(type,product=''){openDialog(`<p class="eyebrow">Business inquir
   $('inquiryForm').onsubmit = async event => {
     event.preventDefault();
     const form = event.currentTarget;
+    if(stage!==stages.length-1){advance();return}
     const button = form.querySelector('[type=submit]');
     if(button.disabled)return;
     form.setAttribute('aria-busy','true');
     form.querySelector('.delivery-status').textContent='';
-    button.disabled = true;
+    button.disabled = true;previous.disabled=true;
     button.textContent = 'Sending…';
     try {
       await ZariBusiness.submitInquiry(id, {
@@ -170,7 +214,7 @@ function inquiry(type,product=''){openDialog(`<p class="eyebrow">Business inquir
       if (form.isConnected) openDialog('<h2>Inquiry received</h2><p>The ZARI sales desk has received your requirements.</p><button class="btn forest-btn" data-close>Return to ZARI</button>');
     } catch {
       form.removeAttribute('aria-busy');form.querySelector('.delivery-status').textContent='Delivery could not be confirmed. Wait a minute before trying again.';
-      button.disabled = false;
+      button.disabled = false;previous.disabled=false;
       button.textContent = 'Send inquiry ↗';
     }
   };

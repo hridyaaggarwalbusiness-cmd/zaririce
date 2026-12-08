@@ -74,10 +74,18 @@
       return;
     }
     const average = reviews.reduce((total, review) => total + Number(review.score), 0) / reviews.length;
-    summary.textContent = average.toFixed(1) + ' out of 5 · ' + reviews.length + ' ' + (reviews.length === 1 ? 'review' : 'reviews');
+    const number=document.createElement('strong');
+    number.textContent=average.toFixed(1);
+    const count=document.createElement('span');
+    count.textContent='out of 5 · '+reviews.length+' '+(reviews.length===1?'review':'reviews');
+    summary.replaceChildren(number,document.createTextNode(' '),count);
     for (const review of reviews) customerTrack.append(card(review.comment, review.author + ' · ' + review.score + '/5', 'customer-review-card'));
   }).catch(() => {
-    document.querySelector('#main-review-summary').textContent = 'Customer feedback will appear here.';
+    document.querySelector('#main-review-summary').textContent = 'Customer feedback could not be loaded.';
+    const retry=document.createElement('button');
+    retry.type='button';retry.className='btn';retry.textContent='Try again';
+    retry.onclick=e=>{e.stopPropagation();load()};
+    customerTrack.replaceChildren(retry);
   });
   }
   load();
