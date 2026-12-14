@@ -1,6 +1,6 @@
 // Only opted-in visits to the public site are counted. No personal contact details are collected.
 (()=>{
- if(window!==window.top||location.pathname.startsWith('/preview'))return;
+ if(ZariBusiness.localPreview||window!==window.top||location.pathname.startsWith('/preview')||location.protocol!=='https:'||['localhost','127.0.0.1','[::1]'].includes(location.hostname)||typeof crypto.randomUUID!=='function')return;
  const button=document.getElementById('traffic-consent');if(!button)return;
  let consent=false;try{consent=localStorage.getItem('zari-analytics')==='yes'}catch{}
  const start=Date.now(),sid=crypto.randomUUID(),events={visit:1};let dirty=true,sending=false,visibleAt=document.hidden?0:start,elapsed=0;
