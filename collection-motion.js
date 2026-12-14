@@ -68,14 +68,18 @@ function makeHandoff() {
     if(items.every(o=>o.cut))return true;
     if(video.seeking||video.readyState<2||Math.abs(video.currentTime-video.duration)>.045)return false;
     try {
-      const scale=video.videoWidth/1280;
+      // Sample the decoder once. The four masks share this one frame.
+      const surface=document.createElement('canvas');
+      surface.width=video.videoWidth;surface.height=video.videoHeight;
+      surface.getContext('2d',{alpha:false}).drawImage(video,0,0);
+      const scale=surface.width/1280;
       for(const o of items){
         const c=document.createElement('canvas');
         c.width=Math.round(o.w*scale);c.height=Math.round(o.h*scale);
         c.setAttribute('aria-hidden','true');c.className='pack-cut';
         const ctx=c.getContext('2d');
         ctx.scale(c.width/o.w,c.height/o.h);ctx.translate(-o.x,-o.y);
-        ctx.clip(new Path2D(o.path));ctx.drawImage(video,0,0,1280,720);o.cut=c;
+        ctx.clip(new Path2D(o.path));ctx.drawImage(surface,0,0,1280,720);o.cut=c;
       }
       return true;
     }catch {unavailable=true;return false}
@@ -146,7 +150,7 @@ function makeHandoff() {
     const resize=lineSize>H*.211 ? ease(.49,.655,p) : ease(.65,.77,p);
     for(const [i,o] of items.entries()){
       const pair=i>1,sign=i%2?1:-1;
-      
+
       const settle=ease((single?[.747,.759,.724,.719]:[.722,.736,.735,.742])[i],1,p);
       const lane=W*(.15+.233333*i);
       const rowY=nav+H*(pair ? .862 : .608);
@@ -173,7 +177,10 @@ function makeHandoff() {
   media.addEventListener('change',prepare);
   new MutationObserver(()=>{if(disabled()||!decoded)prepare()}).observe(document.body,{attributes:true,attributeFilter:['class']});
   video.addEventListener('loadstart',prepare);
-  video.addEventListener('seeked',update);
+  video.addEventListener('seeked',()=>{
+    if(decoded && !unavailable && !disabled() && !film.classList.contains('journey-watch') &&
+       video.duration-video.currentTime<.045){capture();update()}
+  });
   // Keyboard users must never focus an invisible button.
   section.addEventListener('focusin',e=>{
     if(live && e.target.matches(':focus-visible') && e.target.closest('.product-body'))stop();
