@@ -1,0 +1,20 @@
+name: Promote approved ZARI pack preview
+on:
+  push:
+    branches: [release/approved-pack-handoff]
+permissions:
+  contents: read
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --prefix "$RUNNER_TEMP/tools" firebase-tools@14.22.0 --no-audit --no-fund
+      - name: Promote the approved storefront channel
+        env:
+          FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
+        run: |
+          test -n "$FIREBASE_TOKEN"
+          "$RUNNER_TEMP/tools/node_modules/.bin/firebase" hosting:clone zari-rice:pack-handoff zari-rice:live --project zari-rice --non-interactive --force
