@@ -1508,3 +1508,20 @@ body.reduce-motion #main #home.approved-home .hero-grain-canvas{display:none!imp
 @media (min-aspect-ratio:1672/941) and (max-width:1199px) {
   #main #home.approved-home .hero-art img { top:max(calc(var(--navh) - 100vw * .11),calc((100% - 100vw * .56279904) / 2)); }
 }
+
+/* The bridge is active only between the final decoded frame and the catalogue. */
+@media screen {
+  #main.pack-bridge, #odyssey.pack-exit { background:var(--atelier-peach) }
+  #odyssey.pack-exit { z-index:2; pointer-events:none }
+  #odyssey.pack-exit::before { content:""; position:fixed; inset:0 0 auto; height:var(--navh); background:#251a14; opacity:var(--night) }
+  #collection.pack-entry { z-index:3; background:transparent }
+  #collection.pack-entry .zari-curtain { display:none!important }
+  #collection.pack-entry .section-heading,#collection.pack-entry .showroom-index { transform-origin:top center; transition:none!important }
+  #collection.pack-entry #productGrid { perspective:none }
+  #collection.pack-entry #productGrid .product-card { opacity:1!important; transform:none!important; transition:none!important; filter:none!important }
+  #collection.pack-entry .product-art { transition:none!important; will-change:transform }
+  #collection.pack-entry .product-art::before,#collection.pack-entry .product-art::after { opacity:var(--arch) }
+  #collection.pack-entry .product-body,#collection.pack-entry .product-num { opacity:var(--arrival) }
+  #collection.pack-entry #productGrid .product-art img { transition:none!important; transform:none!important }
+  #collection .pack-cut { position:absolute; max-width:none; pointer-events:none; z-index:2 }
+}
