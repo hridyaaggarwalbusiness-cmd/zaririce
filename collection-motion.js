@@ -29,6 +29,7 @@ function makeHandoff() {
   if (!film || !video || !window.ZariJourney || !window.ResizeObserver ||
       !window.Path2D || !CSS.supports('clip-path','polygon(0 0,100% 0,0 100%)')) return ()=>{};
   // Bounds, silhouette, and visible height of each catalogue clip.
+  const masked=CSS.supports('mask-image','linear-gradient(black,transparent)');
   const bags=[
     ['royal',192,75,230,355,.99,'M194 76L245 83 287 84 350 90 412 87 414 116 407 149 413 197 413 259 418 346 417 391 421 419 412 424 199 429 196 402 200 348 195 290 193 213 196 143 193 121Z'],
     ['signature',412,62,222,316,.90,'M413 68L505 64 584 66 633 63 632 93 623 116 621 156 625 184 614 184 616 232 623 277 621 301 623 373 618 377 420 377 430 358 424 349 421 316 419 234 420 169 414 113Z'],
@@ -50,7 +51,7 @@ function makeHandoff() {
     }
     for(const {card,art,img,cut} of items) {
       card.style.removeProperty('--arrival');art.style.removeProperty('--arch');
-      art.style.removeProperty('transform-origin');img.style.removeProperty('opacity');cut?.remove();
+      art.style.removeProperty('transform-origin');img.style.removeProperty('opacity');img.style.removeProperty('mask-image');cut?.remove();
     }
   }
   function prepare(){
@@ -164,9 +165,17 @@ function makeHandoff() {
       o.art.style.transform=move(x-o.cx,y-o.cy+distance,h/o.height)+(open>0&&open<1?' perspective(1050px) rotateY('+tilt+'deg)':'');
       o.art.style.setProperty('--arch',ease(.35,.54,p));
       o.card.style.setProperty('--arrival',ease(.885+.013*i,1,p));
-      o.img.style.opacity=ease(.25,.36,p);
+      // A soft moving boundary keeps the printed names from doubling up.
+      // Only the brief artwork exchange needs a mask.
+      const exchange=ease(.265+i*.007,.435+i*.007,p);
+      const seam=exchange*132-16;
+      o.img.style.opacity=masked ? (exchange>0 ? 1 : 0) : ease(.25,.36,p);
+      o.img.style.maskImage=masked && exchange>0 && exchange<1
+        ? 'linear-gradient(175deg,black '+(seam*o.ratio+2)+'%,transparent '+(seam*o.ratio+14)+'%)' : '';
+      o.cut.style.maskImage=masked && exchange>0 && exchange<1
+        ? 'linear-gradient(175deg,transparent '+(seam-9)+'%,black '+(seam+2)+'%)' : '';
       o.cut.style.transform='scaleX('+mix(1,[1.15,.96,.99,.99][i],ease(.20,.36,p))+')';
-      o.cut.style.opacity=ease(0,.055,p)*(1-ease(.32,.418,p));
+      o.cut.style.opacity=ease(0,.055,p)*(masked ? (exchange<1 ? 1 : 0) : 1-ease(.32,.418,p));
     }
   }
   const invalidate=()=>{endDistance=Infinity;layout=null;update()};
