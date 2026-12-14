@@ -3,15 +3,23 @@ on:
   push:
     branches: [release/zari-15-public]
 permissions:
-  contents: read
+  contents: write
 jobs:
   publish:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Reassemble original videos
+        run: |
+          for file in zari-grain-journey.mp4 zari-grain-journey-original.mp4
+          do
+            cat .transfer/"$file".* > "assets/films/$file"
+          done
       - name: Verify ZIP files
         run: sha256sum -c .github/zari15.sha256
       - run: node scripts/build-storefront.cjs
@@ -21,6 +29,16 @@ jobs:
       - run: python scripts/test-browser.py
         env:
           ZARI_BROWSER_CHANNEL: chrome
+      - name: Save verified storefront sources on clean release branch
+        run: |
+          base=7fd88a7d9b086f086c6f1cfe4ef292f28dff6f8a
+          git read-tree "$base"
+          git add -- assets/ index.html *.css *.js firebase.json scripts/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          tree=$(git write-tree)
+          release=$(git commit-tree "$tree" -p "$base" -m "Apply supplied ZARI 15 responsive storefront and original journey films")
+          git push origin "$release:refs/heads/release/zari-15-verified"
       - run: npm install --prefix "$RUNNER_TEMP/tools" firebase-tools@14.22.0 --no-audit --no-fund
       - name: Publish public site only
         env:
