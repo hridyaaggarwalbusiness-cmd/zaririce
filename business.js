@@ -1,7 +1,11 @@
 // Both Hosting sites share these HTTPS database endpoints.
 const ZariBusiness = (() => {
+  // Local previews use bundled data; no test submissions reach the production database.
+  const localPreview = location.protocol === 'file:' || ['localhost','127.0.0.1','[::1]'].includes(location.hostname) || location.pathname.startsWith('/preview/') || /--[^.]+\.web\.app$/.test(location.hostname);
+  const previewError = () => new Error('Local preview only. No data has been sent. Submit on the deployed website.');
   const base = 'https://zari-rice-default-rtdb.asia-southeast1.firebasedatabase.app/zariBusiness/';
   async function request(path, options = {}, token) {
+    if(localPreview){if(!options.method || options.method==='GET')return null;throw previewError();}
     const url = new URL(base + path + '.json');
     if (token) url.searchParams.set('auth', token);
     const response = await fetch(url, {cache:'no-store', ...options});
@@ -14,6 +18,7 @@ const ZariBusiness = (() => {
   }
   let session;
   async function identity(){
+    if(localPreview)throw previewError();
     if(!session)session=(async()=>{
       const [app,accounts,config]=await Promise.all([import('https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js'),import('https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js'),fetch('/__/firebase/init.json').then(r=>r.json())]);
       const auth=accounts.getAuth(app.initializeApp(config,'storefront'));
@@ -38,5 +43,5 @@ const ZariBusiness = (() => {
     })});
     if(!response.ok)throw Error('Your review could not be posted. Please wait a minute and try again.');
   }
-  return {request, write, identity, submitInquiry, publishReview, imagesURL:base + "images.json", ratesURL:base + "rates.json"};
+  return {localPreview, request, write, identity, submitInquiry, publishReview, imagesURL:base + "images.json", ratesURL:base + "rates.json"};
 })();

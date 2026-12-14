@@ -1,119 +1,60 @@
 (() => {
-  const customerTrack = document.querySelector('#main-customer-reviews');
-  const brandTrack = document.querySelector('#main-brand-testimonials');
-  if (!customerTrack || !brandTrack) return;
-
-  const brandTestimonials = [
-    ['A considered rice brand should make everyday cooking feel intentional. ZARI brings that quiet confidence to the table.', 'Brand story · ZARI'],
-    ['From the first grain to the final serving, care is the detail that makes a familiar meal memorable.', 'Brand story · Shubh Lakshmi Foods'],
-    ['Good rice gives a dish room to speak. ZARI is made for the recipes families return to, again and again.', 'Kitchen note · ZARI'],
-    ['The best pantry staples are dependable, beautiful, and ready for the moments that matter.', 'Brand story · ZARI'],
-    ['Every grain has a role in the meal. Our work is to help it arrive with character and care.', 'Mill note · Shubh Lakshmi Foods'],
-    ['ZARI is imagined for generous tables, thoughtful recipes, and the pleasure of cooking well.', 'Kitchen note · ZARI'],
-    ['A warm bowl of rice can turn an ordinary evening into something worth remembering.', 'Brand story · ZARI'],
-    ['We believe quality begins long before the pack reaches the kitchen.', 'Mill note · Shubh Lakshmi Foods'],
-    ['The small details matter: the aroma, the texture, and the way a meal brings people together.', 'Kitchen note · ZARI'],
-    ['From everyday comfort to a celebration spread, ZARI is made to belong at the table.', 'Brand story · ZARI'],
-    ['A spoonful of ghee and a pinch of toasted cumin are all we would add to a bowl of warm rice.', 'Jeera rice · ZARI kitchen'],
-    ['For lemon rice, scatter the roasted peanuts over the bowl just before serving. That last handful brings the crunch.', 'Lemon rice · ZARI kitchen'],
-    ['Our favourite part of a biryani is lifting the lid at the table and letting the cardamom and mint speak first.', 'Sunday biryani · ZARI kitchen'],
-    ['A little chilled curd, a few curry leaves and a mustard-seed tempering turn rice into a lovely summer lunch.', 'Curd rice · ZARI kitchen'],
-    ['For a festive finish, we like a bowl of kheer with crushed pistachios and just a thread of saffron.', 'Saffron kheer · ZARI kitchen']
+  const section=document.querySelector('#ratings.zari-review-edition');
+  if(!section)return;
+  const $=id=>section.querySelector('#'+id);
+  const track=$('main-customer-reviews'), summary=$('main-review-summary'), distribution=$('rv-distribution');
+  const filter=$('rv-filter'), pagination=$('rv-pagination'), form=$('review-form'), picker=form.querySelector('.star-picker');
+  const photo=section.querySelector('[data-review-photo]');
+  photo.src=window.ZARI_PREVIEW_ASSETS?.[photo.dataset.reviewPhoto]||photo.dataset.reviewPhoto;
+  // Clearly labeled local examples, never submitted or counted as customer feedback.
+  let demo=false;
+  const demoReviews=[
+    {author:'Sample reviewer A',score:5,comment:'The grains stayed separate in our Sunday biryani. The texture made the whole meal feel special.'},
+    {author:'Sample reviewer B',score:5,comment:'We tried it with a simple dal and jeera rice dinner. It cooked evenly and was easy to serve.'},
+    {author:'Sample reviewer C',score:4,comment:'Lovely long grains and a pleasant aroma. I would happily try it again for a family meal.'},
+    {author:'Sample reviewer D',score:5,comment:'A good choice for the pulao we made for guests. The rice held its shape beautifully.'},
+    {author:'Sample reviewer E',score:4,comment:'The rice worked well in our everyday meals, especially with a light vegetable curry.'},
+    {author:'Sample reviewer F',score:5,comment:'Our festive dinner came together nicely with a fragrant bowl of rice at the centre.'}
   ];
-
-  function card(text, byline, className = '') {
-    const item = document.createElement('article');
-    item.className = className;
-    const stars = document.createElement('div');
-    stars.className = 'main-review-stars';
-    if (className === 'customer-review-card') { const score=Number(byline.match(/([1-5])\/5$/)[1]); stars.textContent='★'.repeat(score)+'☆'.repeat(5-score); }
-    const quote = document.createElement('blockquote');
-    quote.textContent = text;
-    const footer = document.createElement('footer');
-    footer.textContent = byline;
-    item.append(stars, quote, footer);
-    return item;
+  let reviews=[],page=0,loaded=false;
+  const interval=6000, motion=matchMedia('(prefers-reduced-motion: reduce)');
+  const pause=$('rv-pause');
+  let timer=0,paused=motion.matches,visible=false;
+  function currentReviews(){return reviews.filter(r=>filter.value==='all'||r.score===Number(filter.value));}
+  function schedule(){clearTimeout(timer);if(!loaded||paused||!visible||document.hidden||track.matches(':hover')||track.contains(document.activeElement)||currentReviews().length<2)return;timer=setTimeout(()=>{page=(page+1)%currentReviews().length;render(true)},interval);}
+  function pauseLabel(){pause.textContent=paused?'Resume':'Pause';pause.setAttribute('aria-label',paused?'Resume automatic review rotation':'Pause automatic review rotation');track.setAttribute('aria-live',paused?'polite':'off');}
+  pause.onclick=()=>{paused=!paused;pauseLabel();schedule()};
+  track.addEventListener('pointerenter',schedule);track.addEventListener('pointerleave',schedule);
+  track.addEventListener('focusin',schedule);track.addEventListener('focusout',()=>requestAnimationFrame(schedule));
+  document.addEventListener('visibilitychange',schedule);
+  if('IntersectionObserver' in window)new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;schedule()},{threshold:.2}).observe(track);else visible=true;
+  motion.addEventListener?.('change',()=>{paused=motion.matches;pauseLabel();schedule()});
+  pauseLabel();
+  const el=(tag,cls,text)=>{const node=document.createElement(tag);if(cls)node.className=cls;if(text!==undefined)node.textContent=text;return node};
+  function stars(score){const n=el('div','rv-stars','★'.repeat(Math.round(score))+'☆'.repeat(5-Math.round(score)));n.setAttribute('role','img');n.setAttribute('aria-label',score+' out of 5 stars');return n;}
+  function card(review){const item=el('article','rv-card'),top=el('div','rv-card-top');top.append(stars(review.score),el('small','',demo?'Fictional sample':review.createdAt?new Date(review.createdAt).toLocaleDateString(undefined,{month:'short',year:'numeric'}):'Customer review'));
+    const quote=el('blockquote','',review.comment),byline=el('div','rv-byline'),who=el('div');
+    const initials=demo?'S':review.author.trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase();
+    who.append(el('strong','',review.author),el('small','',demo?'Fictional example':'Submitted feedback'));byline.append(el('span','rv-avatar',initials),who);item.append(top,quote,byline);return item;}
+  function render(animate=false){const filtered=currentReviews();page=Math.max(0,Math.min(page,Math.max(0,filtered.length-1)));track.replaceChildren();
+    if(!filtered.length){const empty=el('div','rv-empty');empty.append(el('p','',reviews.length?'No reviews match this rating.':'No customer reviews yet. Be the first to share your experience.'));track.append(empty);}
+    else {const item=card(filtered[page]);track.append(item);if(animate&&!motion.matches&&!document.body.classList.contains('reduce-motion'))item.classList.add('rv-slide-in');}
+    pagination.hidden=filtered.length<=1;$('rv-position').textContent=filtered.length?`${page+1} of ${filtered.length} ${demo?'samples':'reviews'}`:'';schedule();
   }
-
-  for (const [text, byline] of brandTestimonials) brandTrack.append(card(text, byline, 'brand-testimonial-card'));
-
-  function rotate(track) {
-    let held = false;
-    const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    let animation;
-    const advance = () => {
-      if (track.children.length < 2) return;
-      if (animation) animation.finish();
-      const first = track.firstElementChild;
-      const width = track.clientWidth;
-      track.append(first);
-      if (!motion.matches) {
-        const frames = [{transform:'translateX('+width+'px)'},{transform:'translateX(0)'}];
-        for (const item of track.children) animation = item.animate(frames,{duration:380,easing:'ease-out'});
-      }
-    };
-    track.tabIndex = 0;
-    track.onclick = () => { held = !held; };
-    track.onkeydown = event => {
-      if (event.key === 'Enter' || event.key === ' ') {event.preventDefault();held=!held;}
-      if (event.key === 'ArrowRight') {held=true;advance();}
-    };
-    setInterval(() => {
-      const box=track.getBoundingClientRect();
-      if (!held && !document.hidden && !motion.matches && box.top<innerHeight && box.bottom>0) advance();
-    },2500);
+  function aggregate(real){summary.replaceChildren();distribution.replaceChildren();if(!real.length){summary.append(el('div','','No ratings yet'));$('rv-score-note').textContent=demo?'No live ratings yet. Fictional examples appear below.':'Be the first to rate your ZARI experience.';return;}
+    const average=real.reduce((n,r)=>n+r.score,0)/real.length;summary.append(el('strong','',average.toFixed(1)),el('span','rv-outof','/ 5'),stars(average.toFixed(1)),el('span','rv-count',`${real.length} ${real.length===1?'customer review':'customer reviews'}`));
+    for(let score=5;score>=1;score--){const count=real.filter(r=>r.score===score).length,row=el('div','rv-dist-row'),bar=el('div','rv-dist-track'),fill=el('i');fill.style.width=(100*count/real.length)+'%';bar.append(fill);row.append(el('span','',score+' ★'),bar,el('span','',String(count)));distribution.append(row);}$('rv-score-note').textContent='Based on submitted customer reviews.';
   }
-  rotate(brandTrack);
-  rotate(customerTrack);
-  function load(){customerTrack.replaceChildren();return ZariBusiness.request('customerReviews').then(data => {
-    const reviews = Object.values(data || {}).sort((a, b) => b.createdAt - a.createdAt);
-    const summary = document.querySelector('#main-review-summary');
-    if (!reviews.length) {
-      summary.textContent = 'Be the first customer to share your experience.';
-      customerTrack.append(card('Your experience could be the first story shared here. Tell us what you cooked and how it turned out.', 'Your review could appear here', 'empty-review-card'));
-      return;
-    }
-    const average = reviews.reduce((total, review) => total + Number(review.score), 0) / reviews.length;
-    const number=document.createElement('strong');
-    number.textContent=average.toFixed(1);
-    const count=document.createElement('span');
-    count.textContent='out of 5 · '+reviews.length+' '+(reviews.length===1?'review':'reviews');
-    summary.replaceChildren(number,document.createTextNode(' '),count);
-    for (const review of reviews) customerTrack.append(card(review.comment, review.author + ' · ' + review.score + '/5', 'customer-review-card'));
-  }).catch(() => {
-    document.querySelector('#main-review-summary').textContent = 'Customer feedback could not be loaded.';
-    const retry=document.createElement('button');
-    retry.type='button';retry.className='btn';retry.textContent='Try again';
-    retry.onclick=e=>{e.stopPropagation();load()};
-    customerTrack.replaceChildren(retry);
-  });
-  }
+  function display(real,unavailable=false){demo=real.length===0;reviews=demo?demoReviews:real;$('rv-demo').hidden=!demo;aggregate(real);
+    if(unavailable){summary.replaceChildren(el('div','','Reviews could not be loaded.'));const retry=el('button','rv-cta','Try again');retry.type='button';retry.onclick=load;summary.append(retry);$('rv-score-note').textContent='Live ratings unavailable. Fictional examples below are not customer feedback.';}
+    page=0;loaded=true;render();}
+  async function load(){summary.textContent='Loading customer feedback…';
+    try{const data=await ZariBusiness.request('customerReviews');const real=Object.values(data||{}).filter(r=>r&&typeof r.author==='string'&&typeof r.comment==='string'&&Number.isInteger(Number(r.score))&&Number(r.score)>=1&&Number(r.score)<=5).map(r=>({...r,score:Number(r.score)})).sort((a,b)=>(Number(b.createdAt)||0)-(Number(a.createdAt)||0));display(real);}catch{display([],true);}}
+  filter.addEventListener('change',()=>{if(loaded){page=0;render()}});
+  section.querySelector('[data-review-open]').addEventListener('click',()=>{$('write-review').open=true;});
+  for(let score=1;score<=5;score++){const label=el('label');label.innerHTML='<input type="radio" required name="score" value="'+score+'" aria-label="'+score+' out of 5"><span aria-hidden="true">☆</span>';picker.append(label);}
+  function highlight(){picker.querySelectorAll('span').forEach((star,index)=>star.textContent=index<Number(form.elements.score.value)?'★':'☆');}picker.addEventListener('change',highlight);
+  form.addEventListener('submit',async e=>{e.preventDefault();const result=$('result'),button=form.querySelector('button'),author=form.elements.author.value.trim(),comment=form.elements.comment.value.trim();if(!author||comment.length<5){result.textContent='Enter a display name and at least five characters of feedback.';return;}if(ZariBusiness.localPreview){result.textContent='Local preview only. No data has been sent. Submit on the deployed website.';return;}button.disabled=true;result.textContent='Sending…';try{await ZariBusiness.publishReview(crypto.randomUUID(),{author,comment,score:Number(form.elements.score.value)});form.reset();highlight();result.textContent='Your review is live.';await load();section.scrollIntoView();}catch(error){result.textContent=error.message||'Could not publish. Please try again.';}finally{button.disabled=false;}});
+  demo=true;reviews=demoReviews;loaded=true;$('rv-demo').hidden=false;render();
   load();
-const form = document.querySelector('#review-form');
-const picker = form.querySelector('.star-picker');
-for (let score = 1; score <= 5; score++) {
-  const label = document.createElement('label');
-  label.innerHTML = '<input type="radio" required name="score" value="'+score+'" aria-label="'+score+' out of 5"><span aria-hidden="true">☆</span>';
-  picker.append(label);
-}
-function highlight() {
-  picker.querySelectorAll('span').forEach((star,index) => star.textContent = index < Number(form.elements.score.value) ? '★' : '☆');
-}
-
-picker.addEventListener('change',highlight);
-form.addEventListener('submit',async e => {
-  e.preventDefault();
-  const result=document.querySelector('#result'),button=form.querySelector('button');
-  const author=form.elements.author.value.trim(),comment=form.elements.comment.value.trim();
-  if(!author || comment.length<5){result.textContent='Enter a display name and at least five characters of feedback.';return;}
-  button.disabled=true;result.textContent='Sending…';
-  try{
-    const id=crypto.randomUUID();
-    await ZariBusiness.publishReview(id,{author,comment,score:Number(form.elements.score.value)});
-    form.reset();highlight();result.textContent='Your review is live.';
-    await load();document.querySelector('#ratings').scrollIntoView();
-  }catch(error){result.textContent=error.message||'Could not publish. Please try again.';}
-  finally{button.disabled=false;}
-});
-
 })();
