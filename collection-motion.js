@@ -24,7 +24,7 @@ new MutationObserver(()=>{if(active&&!grid.contains(active))activate(null)}).obs
 // master. The canvas uses the currently decoded rendition, including mobile.
 function makeHandoff() {
   const film=document.getElementById('odyssey'), stage=document.getElementById('filmStage');
-  const video=document.getElementById('filmVideo'), heading=section.querySelector('.section-heading');
+  let video=document.getElementById('filmVideo');const heading=section.querySelector('.section-heading');
   const tools=section.querySelector('.showroom-index');
   if (!film || !video || !window.ZariJourney || !window.ResizeObserver ||
       !window.Path2D || !CSS.supports('clip-path','polygon(0 0,100% 0,0 100%)')) return ()=>{};
@@ -195,10 +195,21 @@ function makeHandoff() {
   new MutationObserver(records=>{if(records.some(r=>r.target===grid||r.type==='attributes'))prepare()}).observe(grid,{childList:true,subtree:true,attributes:true,attributeFilter:['src']});
   media.addEventListener('change',prepare);
   new MutationObserver(()=>{if(disabled()||!decoded)prepare()}).observe(document.body,{attributes:true,attributeFilter:['class']});
-  video.addEventListener('loadstart',prepare);
-  video.addEventListener('seeked',()=>{
+  function finalFrame(){
     if(decoded && !unavailable && !disabled() && !film.classList.contains('journey-watch') &&
        video.duration-video.currentTime<.045){capture();update()}
+  }
+  function bindFilm(){
+    video.addEventListener('loadstart',prepare);
+    video.addEventListener('seeked',finalFrame);
+  }
+  bindFilm();
+  stage.addEventListener('journeyvideochange',()=>{
+    video.removeEventListener('loadstart',prepare);
+    video.removeEventListener('seeked',finalFrame);
+    video=document.getElementById('filmVideo');
+    bindFilm();
+    if(!live){for(const item of items)item.cut=null;finalFrame();}
   });
   // Keyboard users must never focus an invisible button.
   section.addEventListener('focusin',e=>{
