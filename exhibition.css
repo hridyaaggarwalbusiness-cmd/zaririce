@@ -1034,7 +1034,12 @@ body.reduce-motion #main #home.approved-home .hero-grain-canvas{display:none!imp
 @media(max-width:580px){#odyssey .film-failed .film-controls{flex-wrap:wrap}#odyssey .film-failed #filmStatus{max-width:100%;flex-basis:100%}#odyssey .film-failed .film-controls>div{flex-wrap:wrap}}
 
 /* Production journey: finite sticky track; playback/reduced-motion and failure never trap visitors. */
-#odyssey .scroll-track{height:calc(var(--journey-h)*3.75)}
+#odyssey .scroll-track{height:calc(var(--journey-h)*4.5)}
+@media screen and (prefers-reduced-motion:no-preference){
+  body:not(.reduce-motion,.print-catalogue) #odyssey.pack-paced:not(.journey-reduced,.journey-watch,.journey-unavailable){
+    margin-bottom:calc(var(--journey-h)*.30);
+  }
+}
 #odyssey.journey-reduced .scroll-track,#odyssey.journey-unavailable .scroll-track,#odyssey.journey-watch .scroll-track{height:0!important}
 #odyssey.journey-watch #filmStage .film-vignette{display:none}
 #odyssey.journey-watch #filmContent,#odyssey.journey-watch #chapterProgress,#odyssey.journey-watch #prevChapter,#odyssey.journey-watch #nextChapter{visibility:hidden}

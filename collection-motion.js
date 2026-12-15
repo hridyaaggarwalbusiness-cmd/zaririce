@@ -29,6 +29,7 @@ function makeHandoff() {
   if (!film || !video || !window.ZariJourney || !window.ResizeObserver ||
       !window.Path2D || !CSS.supports('clip-path','polygon(0 0,100% 0,0 100%)')) return ()=>{};
   // Bounds, silhouette, and visible height of each catalogue clip.
+  if(!navigator.connection?.saveData)film.classList.add('pack-paced');
   const masked=CSS.supports('mask-image','linear-gradient(black,transparent)');
   const bags=[
     ['royal',192,75,230,355,.99,'M194 76L245 83 287 84 350 90 412 87 414 116 407 149 413 197 413 259 418 346 417 391 421 419 412 424 199 429 196 402 200 348 195 290 193 213 196 143 193 121Z'],
@@ -98,7 +99,7 @@ function makeHandoff() {
     const gridY=gr.top+distance,span=gr.top-head.top;
     const single=Math.abs(items[0].art.getBoundingClientRect().left-items[1].art.getBoundingClientRect().left)<2;
     const finish=gridY-nav-Math.min(.16*H,125);
-    endDistance=finish;layout={nav,H,W,gridY,span,finish,single,gapTools:tools.offsetTop-heading.offsetTop};
+    endDistance=finish;layout={nav,H,W,gridY,span,finish,single,extra:parseFloat(getComputedStyle(film).marginBottom)||0,gapTools:tools.offsetTop-heading.offsetTop};
     for(const o of items){
       const r=o.img.getBoundingClientRect(),a=o.art.getBoundingClientRect();
       o.cx=r.left+r.width/2;o.cy=r.top+distance+r.height*o.ratio/2;
@@ -134,10 +135,12 @@ function makeHandoff() {
     stage.style.opacity=1-light;
     film.style.setProperty('--night',1-light);
     // Make space above the packs for the real heading and filters.
+    // Account for extra scroll distance without changing the visual paths.
+    const remaining=layout.extra*(1-p);
     const natural=gridY-distance;
     const room=Math.min(span,H*.48);
     const headerScale=mix(room/span,1,ease(.69,1,p));
-    const headerTop=mix(nav+H*.035,natural-span,ease(.64,.99,p));
+    const headerTop=mix(nav+H*.035,natural-span-remaining,ease(.64,.99,p));
     for(const e of [heading,tools]){
       e.style.opacity=ease(.425,.59,p);
       const gap=e===heading?0:gapTools;
@@ -159,7 +162,7 @@ function makeHandoff() {
       let x=mix(o.sx,lane,open), y=mix(o.sy,lineY,open);
       y-=Math.sin(Math.PI*open)*H*[.028,.061,.018,.042][i];
       x=mix(x,rowX,align);y=mix(y,rowY,split);
-      x=mix(x,o.cx,settle);y=mix(y,o.cy-distance,settle);
+      x=mix(x,o.cx,settle);y=mix(y,o.cy-distance-remaining,settle);
       const h=mix(mix(mix(o.sh,lineSize,open),Math.min(lineSize*1.72,H*.211),resize),o.height,settle);
       const tilt=sign*Math.sin(Math.PI*open)*6;
       o.art.style.transform=move(x-o.cx,y-o.cy+distance,h/o.height)+(open>0&&open<1?' perspective(1050px) rotateY('+tilt+'deg)':'');
