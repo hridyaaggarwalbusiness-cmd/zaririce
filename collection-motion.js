@@ -4,7 +4,7 @@ const section=document.getElementById('collection'), grid=document.getElementByI
 if(!section||!grid)return;
 const src=window.ZARI_EMBEDDED_ASSETS?.['curtain.webp']||'assets/curtain.webp';
 const layer=document.createElement('div');layer.className='zari-curtain';layer.setAttribute('aria-hidden','true');
-for(const side of ['left','right']){const panel=document.createElement('div');panel.className='zari-curtain-panel '+side;const photo=document.createElement('img');photo.dataset.slot='collection-curtain';photo.dataset.original=src;photo.src=window.ZariPhotoSources?.[src]||src;photo.alt='';panel.append(photo);layer.append(panel)}
+for(const side of ['left','right']){const panel=document.createElement('div');panel.className='zari-curtain-panel '+side;const photo=document.createElement('img');photo.loading='lazy';photo.dataset.slot='collection-curtain';photo.dataset.original=src;photo.src=window.ZariPhotoSources?.[src]||src;photo.alt='';panel.append(photo);layer.append(panel)}
 section.append(layer);
 const media=matchMedia('(prefers-reduced-motion: reduce)');let frame=0,active=null;
 function disabled(){return media.matches||document.body.classList.contains('reduce-motion')}
@@ -54,7 +54,17 @@ function makeHandoff() {
       art.style.removeProperty('transform-origin');img.style.removeProperty('opacity');img.style.removeProperty('mask-image');cut?.remove();
     }
   }
+  // Decode the collection as the visitor approaches the film, not during hero loading.
+  let nearFilm = !('IntersectionObserver' in window);
+  if(!nearFilm){
+    const warm=new IntersectionObserver(entries=>{
+      if(!entries.some(e=>e.isIntersecting))return;
+      nearFilm=true;warm.disconnect();prepare();
+    },{rootMargin:'300px 0px'});
+    warm.observe(film);warm.observe(grid);
+  }
   function prepare(){
+    if(!nearFilm)return;
     stop();endDistance=Infinity;items=[];decoded=false;unavailable=false;const ticket=++revision;
     if(disabled()||grid.children.length!==4||navigator.connection?.saveData)return;
     for(const [id,x,y,w,h,ratio,path] of bags){

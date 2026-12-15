@@ -9,8 +9,10 @@
   const frame = 1/30;
   const assetBase = new URL('.', document.currentScript?.src || document.baseURI);
   const urls = {
-    hd: new URL(window.ZARI_DATA.masterFilm, assetBase).href,
-    mobile: new URL('assets/films/zari-grain-journey-mobile.mp4', assetBase).href,
+    hd: new URL('assets/films/grain-hd-v2.mp4', assetBase).href,
+    mobile: new URL('assets/films/grain-mobile-v2.mp4', assetBase).href,
+    legacyHD: new URL(window.ZARI_DATA.masterFilm, assetBase).href,
+    legacyMobile: new URL('assets/films/zari-grain-journey-mobile.mp4', assetBase).href,
     original: new URL('assets/films/zari-grain-journey-original.mp4', assetBase).href
   };
   for(const key of Object.keys(urls)){const u=new URL(urls[key]);u.searchParams.set('v','media-fix-2');urls[key]=u.href;}
@@ -63,10 +65,14 @@
     clearTimers();cancelTick();cancelFrame();++generation;source=kind;ready=false;failed=false;lastSeek=-Infinity;
     stage.classList.remove('film-loaded','film-failed');$('filmRetry').hidden=true;$('filmStatus').title='';status('Preparing the film…');
     video.pause();video.preload='auto';video.muted=true;video.playsInline=true;
-    video.src=kind==='local'?localURL:urls[kind];video.load();
+    const src=kind==='local'?localURL:urls[kind];
+    // Reuse the parser-started transfer, even if its ready event already fired.
+    const reuse=video.src===src && video.networkState!==0 && !video.error;
+    if(!reuse){video.src=src;video.load();}
     timer=setTimeout(()=>{if(!ready&&!failed)status('Still loading… Watch film or continue scrolling');},12000);
+    if(reuse){observe();frameReady();}
   }
-  function start(){if(started)return;started=true;order=preferSmall()?['mobile','hd','original']:['hd','mobile','original'];index=0;install(order[index]);}
+  function start(){if(started)return;started=true;order=preferSmall()?['mobile','legacyMobile','hd','original']:['hd','mobile','legacyHD','original'];index=0;install(order[index]);}
   function terminal(reason){
     clearTimers();cancelTick();cancelFrame();failed=true;ready=false;stage.classList.add('film-failed');section.classList.add('journey-unavailable');
     $('filmRetry').hidden=false;status(location.protocol==='file:'?'Open ZARI.cmd for reliable video delivery.':'Film unavailable on this connection. Retry or continue scrolling.');$('filmStatus').title=errors.join(' | ');console.warn('[ZARI journey]',reason,errors);
@@ -115,5 +121,7 @@
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();else cancelTick();});window.addEventListener('scroll',refresh,{passive:true});window.addEventListener('resize',refresh,{passive:true});window.visualViewport?.addEventListener('resize',refresh,{passive:true});motion.addEventListener?.('change',refresh);
   if('IntersectionObserver' in window)new IntersectionObserver(refresh,{rootMargin:'150% 0px'}).observe(section);
   window.ZariJourney={refresh,goChapter,reset,importFilm(file){if(localURL)URL.revokeObjectURL(localURL);localURL=URL.createObjectURL(file);started=true;watching=false;section.classList.remove('journey-unavailable','journey-watch');video.controls=false;order=['local'];index=0;install('local');refresh();},diagnostics(){return {source,ready,failed,watching,target,presented,currentSrc:video.currentSrc,readyState:video.readyState,networkState:video.networkState,mediaError:video.error?.code||0,attempts:errors.slice()};}};
-  draw(0);refresh();
+  draw(0);
+  if(video.hasAttribute('src'))start();
+  refresh();
 })();
