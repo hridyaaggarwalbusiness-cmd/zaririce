@@ -1,0 +1,32 @@
+name: Publish ZARI smooth journey
+on:
+  push:
+    branches: [release/zari-smooth-scrub]
+permissions:
+  contents: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify tested media and storefront files
+        run: |
+          test "$(git hash-object index.html)" = "09d7ac365ffc6e2c7c828a5df73b960bd071b56b"
+          test "$(git hash-object journey-film.js)" = "ab88e53dae05bb1a80f9aa4126243b03ccd08412"
+          test "$(git hash-object collection-motion.js)" = "7a285538a07a409d73b7e54085031f457c154ea7"
+          test "$(git hash-object assets/films/grain-scrub-v1.mp4)" = "839690b10fe90293698fe75e53e43f4f8973ec17"
+          test "$(git hash-object assets/films/grain-hd-v3.mp4)" = "6ca25774a138d74ee71aa0e21b3a945fa1c96f25"
+          test "$(git hash-object assets/films/grain-mobile-v3.mp4)" = "39bc4a3f87c0f3a52c3592a077c93fab02a3e8f7"
+      - run: node scripts/build-storefront.cjs
+      - run: node scripts/test-storefront.cjs
+      - run: npm install --prefix "$RUNNER_TEMP/tools" firebase-tools@14.22.0 --no-audit --no-fund
+      - name: Publish public storefront only
+        env:
+          FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
+        run: |
+          test -n "$FIREBASE_TOKEN"
+          jq '{hosting:.hosting[0]}' firebase.json > hosting-preview.json
+          "$RUNNER_TEMP/tools/node_modules/.bin/firebase" deploy --only hosting:zari-rice --config hosting-preview.json --project zari-rice --non-interactive
