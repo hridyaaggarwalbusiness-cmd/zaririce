@@ -1,0 +1,36 @@
+name: Publish approved ZARI media startup
+on:
+  push:
+    branches: [release/zari-media-startup]
+permissions:
+  contents: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify tested media and storefront files
+        run: |
+          test "$(git hash-object index.html)" = "1d30fb23776ba4a0e86b722f2e939b2425e5d539"
+          test "$(git hash-object app.js)" = "b24ac1a004f9b621988232b720c6c7b4d1d4a0d2"
+          test "$(git hash-object journey-film.js)" = "334864700f011618961d4cfc15b99d01f78f854d"
+          test "$(git hash-object collection-motion.js)" = "c6182dd2a604fe3a68911a0e9691ae6d02965e60"
+          test "$(git hash-object assets/films/grain-mobile-v2.mp4)" = "9944cfe0f97cc569d2924c11ac0e855151bae928"
+          test "$(git hash-object assets/films/grain-hd-v2.mp4)" = "76078eb92b465031812f7218d8df86565866243b"
+          test "$(git hash-object assets/home-hero-v1.webp)" = "43184f001d3751ad95571a5429c514a6dec22d3a"
+          test "$(git hash-object assets/farm-v1.webp)" = "b9e2ceac0ac698aa3658ed4b6c2e476dcaa6761d"
+          test "$(git hash-object assets/farmer-v1.webp)" = "07f2f69e43be644dd25cbb1a7a284b377996f19e"
+          test "$(git hash-object assets/films/start-v1.webp)" = "0688eae11692b35f6de947aa158d72ca4d8aa989"
+      - run: node scripts/build-storefront.cjs
+      - run: node scripts/test-storefront.cjs
+      - run: npm install --prefix "$RUNNER_TEMP/tools" firebase-tools@14.22.0 --no-audit --no-fund
+      - name: Publish approved public storefront only
+        env:
+          FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
+        run: |
+          test -n "$FIREBASE_TOKEN"
+          jq '{hosting:.hosting[0]}' firebase.json > hosting-preview.json
+          "$RUNNER_TEMP/tools/node_modules/.bin/firebase" deploy --only hosting:zari-rice --config hosting-preview.json --project zari-rice --non-interactive
