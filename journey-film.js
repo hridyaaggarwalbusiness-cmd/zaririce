@@ -115,5 +115,14 @@
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();else cancelTick();});window.addEventListener('scroll',refresh,{passive:true});window.addEventListener('resize',refresh,{passive:true});window.visualViewport?.addEventListener('resize',refresh,{passive:true});motion.addEventListener?.('change',refresh);
   if('IntersectionObserver' in window)new IntersectionObserver(refresh,{rootMargin:'150% 0px'}).observe(section);
   window.ZariJourney={refresh,goChapter,reset,importFilm(file){if(localURL)URL.revokeObjectURL(localURL);localURL=URL.createObjectURL(file);started=true;watching=false;section.classList.remove('journey-unavailable','journey-watch');video.controls=false;order=['local'];index=0;install('local');refresh();},diagnostics(){return {source,ready,failed,watching,target,presented,currentSrc:video.currentSrc,readyState:video.readyState,networkState:video.networkState,mediaError:video.error?.code||0,attempts:errors.slice()};}};
+  // Warm the existing responsive source after the hero arrives.
+  // The normal scroll trigger still starts immediately on a direct jump.
+  const hero=document.querySelector('#home .hero-art img');
+  function warmFilm(){
+    if(!started && !reduced() && !lowData() && !document.hidden &&
+       section.getBoundingClientRect().bottom>0)start();
+  }
+  if(hero?.complete)warmFilm();
+  else hero?.addEventListener('load',warmFilm,{once:true});
   draw(0);refresh();
 })();
