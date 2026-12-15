@@ -1,0 +1,25 @@
+name: Preview ZARI journey pacing
+on:
+  push:
+    branches: [preview/journey-pace]
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/build-storefront.cjs
+      - run: node scripts/test-storefront.cjs
+      - run: npm install --prefix "$RUNNER_TEMP/tools" firebase-tools@14.22.0 --no-audit --no-fund
+      - name: Create temporary public storefront preview
+        env:
+          FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
+        run: |
+          test -n "$FIREBASE_TOKEN"
+          jq '{hosting:.hosting[0]}' firebase.json > hosting-preview.json
+          "$RUNNER_TEMP/tools/node_modules/.bin/firebase" hosting:channel:deploy journey-pace --config hosting-preview.json --project zari-rice --expires 14d --no-authorized-domains --non-interactive --json > "$RUNNER_TEMP/channel.json"
+          jq -r '.. | objects | .url? // empty' "$RUNNER_TEMP/channel.json" | tee -a "$GITHUB_STEP_SUMMARY"
