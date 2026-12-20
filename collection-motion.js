@@ -66,23 +66,26 @@ function makeHandoff() {
   function prepare(){
     if(!nearFilm)return;
     stop();endDistance=Infinity;items=[];decoded=false;unavailable=false;const ticket=++revision;
-    if(disabled()||grid.children.length!==4||navigator.connection?.saveData)return;
+    if(disabled()||grid.children.length!==4)return;
     for(const [id,x,y,w,h,ratio,path] of bags){
       const art=grid.querySelector('.product-art[data-product="'+id+'"]'),img=art?.querySelector('img');
-      if(!img || !img.src.split('?')[0].endsWith('/'+id+'.webp'))return;
+      const url='assets/quick/'+id+'.webp';
+      if(!img || !(window.ZariImages.originalImage(img,url) || img.src.split('?')[0].endsWith('/'+id+'.webp')))return;
       items.push({art,img,card:art.closest('.product-card'),x,y,w,h,ratio,path});
     }
-    Promise.all(items.map(({img})=>{img.loading='eager';return img.decode()}))
+    Promise.all(items.map(({img})=>{img.loading='eager';return img.complete&&img.naturalWidth?Promise.resolve():img.decode().catch(()=>{if(!img.naturalWidth)throw Error('Image unavailable')})}))
       .then(()=>{if(ticket===revision){decoded=true;update()}}).catch(()=>{});
   }
   function capture() {
     if(items.every(o=>o.cut))return true;
-    if(video.seeking||video.readyState<2||Math.abs(video.currentTime-video.duration)>.045)return false;
+    const still=window.ZariJourney.finalImage;
+    const ready=still?.naturalWidth>0;
+    if(!ready && (video.seeking||video.readyState<2||Math.abs(video.currentTime-video.duration)>.045))return false;
     try {
       // Sample the decoder once. The four masks share this one frame.
       const surface=document.createElement('canvas');
-      surface.width=video.videoWidth;surface.height=video.videoHeight;
-      surface.getContext('2d',{alpha:false}).drawImage(video,0,0);
+      surface.width=ready?still.naturalWidth:video.videoWidth;surface.height=ready?still.naturalHeight:video.videoHeight;
+      surface.getContext('2d',{alpha:false}).drawImage(ready?still:video,0,0);
       const scale=surface.width/1280;
       for(const o of items){
         const c=document.createElement('canvas');
@@ -133,7 +136,7 @@ function makeHandoff() {
     if(!live||!layout){
       if(grid.getBoundingClientRect().top<0)return stop();
       const state=window.ZariJourney.diagnostics();
-      if(state.source==='local'||state.failed||!state.ready||!capture())return;
+      if(state.source==='local'||state.failed||(!state.ready && !window.ZariJourney.finalImage?.naturalWidth)||!capture())return;
       measure(distance);
     }
     const {nav,H,W,gridY,span,finish,single,gapTools}=layout;
@@ -195,12 +198,16 @@ function makeHandoff() {
   new MutationObserver(records=>{if(records.some(r=>r.target===grid||r.type==='attributes'))prepare()}).observe(grid,{childList:true,subtree:true,attributes:true,attributeFilter:['src']});
   media.addEventListener('change',prepare);
   new MutationObserver(()=>{if(disabled()||!decoded)prepare()}).observe(document.body,{attributes:true,attributeFilter:['class']});
+  stage.addEventListener('journeyfinal',()=>{
+    if(!live)for(const item of items)item.cut=null;
+    update();
+  });
   function finalFrame(){
     if(decoded && !unavailable && !disabled() && !film.classList.contains('journey-watch') &&
        video.duration-video.currentTime<.045){capture();update()}
   }
   function bindFilm(){
-    video.addEventListener('loadstart',prepare);
+
     video.addEventListener('seeked',finalFrame);
   }
   bindFilm();

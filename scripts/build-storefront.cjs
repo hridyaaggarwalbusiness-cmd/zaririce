@@ -13,3 +13,16 @@ for(const name of ['zari-grain-journey.mp4','zari-grain-journey-mobile.mp4','zar
 }
 fs.writeFileSync(path.join(out,'404.html'),'<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Page not found | ZARI</title><h1>Page not found</h1><p><a href="/">Return to ZARI</a></p></html>');
 console.log('Storefront built into public/ (only web assets, no private source/configuration).');
+
+// Same cascade and relative URLs in one render-blocking stylesheet.
+const sheets=['styles.css','ratings/ratings.css','components.css','exhibition.css'];
+const css=sheets.map(f=>fs.readFileSync(path.join(out,f),'utf8')).join('\n');
+const version=require('node:crypto').createHash('sha256').update(css).digest('hex').slice(0,12);
+const bundle='storefront-'+version+'.css';
+fs.writeFileSync(path.join(out,bundle),css);
+const index=path.join(out,'index.html');
+const html=fs.readFileSync(index,'utf8').replace(/<link [^>]*rel="stylesheet"[^>]*>/g,(tag)=>tag.includes('styles.css')?'<link rel="stylesheet" href="'+bundle+'"/>':'');
+if(!html.includes(bundle))throw new Error('Missing stylesheet bundle');
+fs.writeFileSync(index,html);
+fs.writeFileSync(path.join(out,'robots.txt'),'User-agent: *\nAllow: /\nSitemap: https://zari-rice.web.app/sitemap.xml\n');
+fs.writeFileSync(path.join(out,'sitemap.xml'),'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://zari-rice.web.app/</loc></url></urlset>\n');

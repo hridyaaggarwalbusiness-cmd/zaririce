@@ -3,7 +3,7 @@ window.ZariCMS.ready.then(()=>{
 const D=window.ZARI_DATA,$=id=>document.getElementById(id),assets='assets/';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const assetUrl=name=>window.ZARI_EMBEDDED_ASSETS?.[name]||(/^(https:\/\/|blob:)/.test(name)?name:assets+name);
-const img=(name,alt,extra='')=>`<img data-slot="view-${esc((alt+'-'+name).toLowerCase().replace(/[^a-z0-9]+/g,'-'))}" data-original="${esc(assetUrl(name))}" src="${esc(window.ZariPhotoSources?.[assetUrl(name)]||assetUrl(name))}" alt="${esc(alt)}" ${extra}>`;
+const img=(name,alt,extra='')=>`<img data-slot="view-${esc((alt+'-'+name).toLowerCase().replace(/[^a-z0-9]+/g,'-'))}" data-original="${esc(assetUrl(name))}" src="${esc(extra.includes('lazy')?window.ZariImages.preview(window.ZariPhotoSources?.[assetUrl(name)]||assetUrl(name)):assetUrl(name))}" alt="${esc(alt)}" ${extra}>`;
 let reduced=matchMedia('(prefers-reduced-motion: reduce)').matches, filter='all',selected=new Set(),toastTimer;
 const productsById=new Map(D.products.map(p=>[p.id,p]));
 const dialog=$('dialog'),body=$('dialogBody');

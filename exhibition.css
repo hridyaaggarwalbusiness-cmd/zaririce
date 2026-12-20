@@ -914,7 +914,7 @@ body.reduce-motion #main #home.approved-home .hero-grain-canvas{display:none!imp
  #nav.approved-top .approved-logo{width:9.5vw;max-height:none}
 }
 @media (max-aspect-ratio:1333/1000), (max-width:479px){
- #main #home.approved-home.hero{background:#fae5d5 url('assets/stepped-home-sky.webp') center top/cover no-repeat}
+ #main #home.approved-home.hero{background:#fae5d5 url('assets/quick/sky.webp') center top/cover no-repeat}
  #main #home.approved-home .hero-art::after{height:9%;background:linear-gradient(#f8e2d2,transparent)}
 }
 @media (min-width:361px) and (max-width:559px) and (min-height:700px) and (orientation:portrait){
@@ -952,7 +952,7 @@ body.reduce-motion #main #home.approved-home .hero-grain-canvas{display:none!imp
 #odyssey #filmStage{height:var(--journey-h);min-height:0;top:var(--navh);background:radial-gradient(ellipse at 50% 30%,#5a3925 0%,#2e2018 65%,#211711 100%);isolation:isolate;container-type:size;overflow:hidden}
 #odyssey .scroll-track{height:calc(var(--journey-h)*4.25)}
 .reduce-motion #odyssey .scroll-track{height:calc(var(--journey-h)*2.5)}
-#odyssey #filmVideo,#odyssey #filmPoster{inset:0;width:100%;height:100%;object-fit:contain;object-position:center;background-size:contain;background-position:center;background-color:transparent;filter:none;transform:none;image-rendering:auto;border:0;border-radius:0;transition:opacity .18s linear;}
+#odyssey :is(#filmVideo,#journeySurface),#odyssey #filmPoster{inset:0;width:100%;height:100%;object-fit:contain;object-position:center;background-size:contain;background-position:center;background-color:transparent;filter:none;transform:none;image-rendering:auto;border:0;border-radius:0;transition:opacity .18s linear;}
 #odyssey #filmStage.film-loaded #filmPoster{opacity:0}
 #odyssey #filmStage .film-vignette{background:linear-gradient(0deg,#1b110cf5 0%,#1b110cbb 12%,#1b110c62 30%,transparent 61%),linear-gradient(180deg,#1a100c99 0%,transparent 15%);pointer-events:none}
 #odyssey #filmStage .film-ui{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr) auto;gap:clamp(8px,1.6cqh,18px);padding:clamp(13px,3cqh,32px) clamp(18px,5vw,94px);height:100%;color:#fff1db;}
@@ -979,7 +979,7 @@ body.reduce-motion #main #home.approved-home .hero-grain-canvas{display:none!imp
 #odyssey .film-controls .skip-journey{border-radius:3px;padding:5px 12px;font-size:11px;white-space:nowrap;}
 @media (max-aspect-ratio: 1/1){
  #odyssey #filmStage{--film-window:min(calc(100vw * .5625),42cqh);background:linear-gradient(180deg,#322218,#251a14 75%);}
- #odyssey #filmVideo,#odyssey #filmPoster{top:clamp(32px,9cqh,72px);height:var(--film-window);width:100%;}
+ #odyssey :is(#filmVideo,#journeySurface),#odyssey #filmPoster{top:clamp(32px,9cqh,72px);height:var(--film-window);width:100%;}
  #odyssey #filmStage .film-vignette{background:none;}
  #odyssey #filmStage .film-ui{padding:clamp(12px,2.4cqh,24px) clamp(14px,5vw,38px);grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) auto auto;gap:clamp(6px,1.3cqh,14px);}
  #odyssey #filmContent{grid-area:3/1/4/2;width:100%;max-width:none;padding:0 0 6px;text-shadow:none;}
@@ -1002,19 +1002,19 @@ body.reduce-motion #main #home.approved-home .hero-grain-canvas{display:none!imp
  #odyssey .film-controls{padding-top:4px;}
  #odyssey .film-controls .mini-btn{min-height:30px;min-width:30px;}
 }
-@media(prefers-reduced-motion:reduce){#odyssey #filmContent.swap{animation:none}#odyssey #filmVideo{transition:none}}
+@media(prefers-reduced-motion:reduce){#odyssey #filmContent.swap{animation:none}#odyssey :is(#filmVideo,#journeySurface){transition:none}}
 .reduce-motion #odyssey #filmContent.swap{animation:none}
 @media (min-aspect-ratio: 3/2) and (max-aspect-ratio: 21/10) and (min-height: 520px){
- #odyssey #filmVideo{object-fit:cover;object-position:center 45%;}
+ #odyssey :is(#filmVideo,#journeySurface){object-fit:cover;object-position:center 45%;}
  #odyssey #filmPoster{background-size:cover;background-position:center 45%;}
 }
 @media(max-aspect-ratio:1/1) and (min-height:700px){
- #odyssey #filmVideo,#odyssey #filmPoster{top:clamp(64px,15cqh,110px);}
+ #odyssey :is(#filmVideo,#journeySurface),#odyssey #filmPoster{top:clamp(64px,15cqh,110px);}
 }
 
 /* Continuous film presentation: a single video surface, never a chapter poster. */
 #odyssey #filmStage{background:#251a14}
-#odyssey #filmVideo{z-index:0;opacity:1!important;transition:none!important;filter:none!important;transform:none!important;object-fit:contain;object-position:center;image-rendering:auto;background:#251a14}
+#odyssey :is(#filmVideo,#journeySurface){z-index:0;opacity:1!important;transition:none!important;filter:none!important;transform:none!important;object-fit:contain;object-position:center;image-rendering:auto;background:#251a14}
 #odyssey #filmStage .film-vignette{z-index:1;background:linear-gradient(0deg,#1b110ce8 0%,#1b110c99 13%,#1b110c26 34%,transparent 57%);}
 #odyssey #filmStage .film-ui{position:relative;z-index:2;pointer-events:none}
 #odyssey #filmStage .film-ui button,#odyssey #filmStage .film-ui a{pointer-events:auto}
@@ -1023,7 +1023,7 @@ body.reduce-motion #main #home.approved-home .hero-grain-canvas{display:none!imp
 #odyssey #filmStage .film-top{border-bottom-color:#f6d8aa33}
 #odyssey #filmStage #filmContent{width:min(620px,66%)}
 #odyssey #filmStage #filmContent h2{font-size:clamp(32px,5.8cqh,74px)}
-@media (min-aspect-ratio:3/2) and (max-aspect-ratio:2/1) and (min-height:520px){#odyssey #filmVideo{object-fit:cover;object-position:center}}
+@media (min-aspect-ratio:3/2) and (max-aspect-ratio:2/1) and (min-height:520px){#odyssey :is(#filmVideo,#journeySurface){object-fit:cover;object-position:center}}
 @media (max-aspect-ratio:1/1){#odyssey #filmStage #filmContent{width:100%}#odyssey #filmStage .film-vignette{background:none}#odyssey #filmStage #filmContent h2{font-size:clamp(27px,5.4cqh,58px)}}
 @media(max-height:500px) and (min-aspect-ratio:1/1){#odyssey #filmStage #filmContent h2{font-size:clamp(23px,7cqh,38px)}}
 
@@ -1039,7 +1039,7 @@ body.reduce-motion #main #home.approved-home .hero-grain-canvas{display:none!imp
 #odyssey.journey-watch #filmStage .film-vignette{display:none}
 #odyssey.journey-watch #filmContent,#odyssey.journey-watch #chapterProgress,#odyssey.journey-watch #prevChapter,#odyssey.journey-watch #nextChapter{visibility:hidden}
 #odyssey.journey-watch #filmStage .film-bottom{align-self:end}
-#odyssey.journey-watch #filmVideo{height:calc(100% - 84px);top:20px;object-fit:contain}
+#odyssey.journey-watch :is(#filmVideo,#journeySurface){height:calc(100% - 84px);top:20px;object-fit:contain}
 #odyssey #filmWatch{padding-inline:8px;white-space:nowrap;font-size:11px}
 @media(max-width:650px){#odyssey .film-controls{flex-wrap:wrap}#odyssey .film-controls>span{flex-basis:100%;max-width:100%}#odyssey .film-controls>div{flex-wrap:wrap}#odyssey #filmStage .film-ui{padding-bottom:10px}}
 
@@ -1220,7 +1220,7 @@ body.reduce-motion #main #home.approved-home .hero-grain-canvas{display:none!imp
 }
 /* Portrait: content determines height; the hero can grow on short phones instead of clipping. */
 @media (max-aspect-ratio: 1333/1000) and (max-width:1100px), (max-width:600px) {
-  #main #home.approved-home.hero { display:flex; flex-direction:column; justify-content:flex-start; align-items:stretch; height:auto; min-height:calc(100svh - var(--navh)); max-height:none; margin:0; padding:0; overflow:hidden; background:#fae5d5 url('assets/stepped-home-sky.webp') center top/cover no-repeat; }
+  #main #home.approved-home.hero { display:flex; flex-direction:column; justify-content:flex-start; align-items:stretch; height:auto; min-height:calc(100svh - var(--navh)); max-height:none; margin:0; padding:0; overflow:hidden; background:#fae5d5 url('assets/quick/sky.webp') center top/cover no-repeat; }
   #main #home.approved-home .hero-content { flex:1 0 auto; order:1; display:flex; justify-content:center; min-height:0; max-width:800px; width:100%; align-self:center; gap:clamp(14px,2.4svh,26px); padding:clamp(28px,5.5svh,66px) clamp(20px,6vw,52px) clamp(22px,3.5svh,40px); margin:0; }
   #main #home.approved-home .cover-title .eyebrow { font-size:clamp(17px,4.3vw,26px); white-space:normal; margin-bottom:12px; gap:8px; }
   #main #home.approved-home .cover-title .eyebrow i,#main #home.approved-home .cover-title .eyebrow::after { flex-basis:clamp(15px,5vw,34px); }
@@ -1314,7 +1314,7 @@ body.reduce-motion #main #home.approved-home .hero-grain-canvas{display:none!imp
   #odyssey #filmStage .film-ui { display:contents; }
   #odyssey #filmStage .film-vignette { display:none; }
   #odyssey #filmStage .film-top { grid-area:1/1; min-width:0; display:flex; gap:12px; font-size:10px; line-height:1.3; }
-  #odyssey #filmVideo { grid-area:2/1; position:relative; inset:auto; width:100%; height:100%; min-height:0; max-height:none; object-fit:contain; align-self:stretch; }
+  #odyssey :is(#filmVideo,#journeySurface) { grid-area:2/1; position:relative; inset:auto; width:100%; height:100%; min-height:0; max-height:none; object-fit:contain; align-self:stretch; }
   #odyssey #filmStage #filmContent { grid-area:3/1; width:100%; min-width:0; padding:0; align-self:end; }
   #odyssey #filmStage #filmContent h2 { font-size:clamp(26px,4.5cqh,48px); line-height:1.04; margin:6px 0; }
   #odyssey #filmStage #filmContent p { font-size:clamp(13px,2cqh,16px); line-height:1.42; }
@@ -1324,7 +1324,7 @@ body.reduce-motion #main #home.approved-home .hero-grain-canvas{display:none!imp
   #odyssey .film-controls>span { flex:1 1 130px; max-width:none; font-size:11px; }
   #odyssey .film-controls>div { flex:0 0 auto; }
   #odyssey #filmStage .film-controls .mini-btn { min-height:44px; padding-inline:10px; font-size:12px; }
-  #odyssey.journey-watch #filmVideo { grid-row:2/4; inset:auto; height:100%; }
+  #odyssey.journey-watch :is(#filmVideo,#journeySurface) { grid-row:2/4; inset:auto; height:100%; }
   #odyssey.journey-watch #filmStage #filmContent { visibility:hidden; pointer-events:none; }
 }
 @media (max-width:1100px) and (orientation:landscape) and (max-height:600px) {
@@ -1332,7 +1332,7 @@ body.reduce-motion #main #home.approved-home .hero-grain-canvas{display:none!imp
   #odyssey #filmStage .film-ui { display:contents; }
   #odyssey #filmStage .film-vignette { display:none; }
   #odyssey #filmStage .film-top { grid-area:1/1/2/-1; }
-  #odyssey #filmVideo { grid-area:2/1; position:relative; inset:auto; width:100%; height:100%; min-height:0; object-fit:contain; }
+  #odyssey :is(#filmVideo,#journeySurface) { grid-area:2/1; position:relative; inset:auto; width:100%; height:100%; min-height:0; object-fit:contain; }
   #odyssey #filmStage #filmContent { grid-area:2/2; align-self:center; width:100%; min-width:0; padding:0; }
   #odyssey #filmStage #filmContent h2 { font-size:clamp(23px,6.6cqh,34px); line-height:1.03; }
   #odyssey #filmStage #filmContent p { font-size:12px; line-height:1.35; }
@@ -1341,7 +1341,7 @@ body.reduce-motion #main #home.approved-home .hero-grain-canvas{display:none!imp
   #odyssey .film-controls { flex-wrap:nowrap; }
   #odyssey .film-controls>span { flex:1 1 auto; }
   #odyssey #filmStage .film-controls .mini-btn { min-height:44px; padding-inline:10px; }
-  #odyssey.journey-watch #filmVideo { grid-area:2/1/3/-1; inset:auto; height:100%; }
+  #odyssey.journey-watch :is(#filmVideo,#journeySurface) { grid-area:2/1/3/-1; inset:auto; height:100%; }
 }
 /* Compact screens and on-screen browser bars: preserve usable controls. */
 @media(max-width:1100px) and (max-height:500px) {
@@ -1428,7 +1428,7 @@ body.reduce-motion #main #home.approved-home .hero-grain-canvas{display:none!imp
   #main #home.approved-home.hero {
     display:block; position:relative; height:100svh; min-height:0; max-height:none;
     margin-top:calc(-1 * var(--navh)); padding:0; overflow:hidden;
-    background:#fae5d5 url('assets/stepped-home-sky.webp') center top/cover no-repeat;
+    background:#fae5d5 url('assets/quick/sky.webp') center top/cover no-repeat;
   }
   #main #home.approved-home .hero-art {
     position:absolute; inset:0; width:100%; height:100%; min-height:0; max-height:none;
@@ -1525,3 +1525,7 @@ body.reduce-motion #main #home.approved-home .hero-grain-canvas{display:none!imp
   #collection.pack-entry #productGrid .product-art img { transition:none!important; transform:none!important; will-change:opacity }
   #collection .pack-cut { position:absolute; max-width:none; pointer-events:none; will-change:opacity; z-index:2 }
 }
+
+#odyssey #journeySurface{pointer-events:none}
+#journeySurface[hidden]{display:none!important}
+#odyssey #filmStage:has(#journeySurface:not([hidden])) #filmVideo{visibility:hidden}
