@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   publish:
-    if: github.event.before == 'ec0b38e48a8a1717f4d05af891674de61ee456a7'
+    if: github.event.before == '24a88ccbc2a11ceead08c95509f233fd9a2b51c7'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -17,7 +17,19 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node scripts/build-storefront.cjs
+      - name: Prepare lossless HD film streams
+        run: |
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          node scripts/build-storefront.cjs
+          for track in hd mobile; do
+            src="public/assets/films/grain-$track-v3"
+            original=$(ffmpeg -v error -i "$src.mp4" -map 0:v:0 -c copy -f hash -hash sha256 -)
+            streamed=$(ffmpeg -v error -i "$src.stream.mp4" -map 0:v:0 -c copy -f hash -hash sha256 -)
+            test -n "$original" && test "$original" = "$streamed" || exit 1
+          done
       - run: node scripts/test-storefront.cjs
       - run: npm install --prefix "$RUNNER_TEMP/tools" firebase-tools@14.22.0 --no-audit --no-fund
       - name: Publish public storefront only
