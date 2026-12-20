@@ -1,0 +1,29 @@
+name: Publish ZARI storefront
+on:
+  push:
+    branches: [release/zari-public-performance]
+    paths: ['.github/workflows/publish-performance.yml']
+permissions:
+  contents: read
+jobs:
+  publish:
+    if: github.event.before == 'ec0b38e48a8a1717f4d05af891674de61ee456a7'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/build-storefront.cjs
+      - run: node scripts/test-storefront.cjs
+      - run: npm install --prefix "$RUNNER_TEMP/tools" firebase-tools@14.22.0 --no-audit --no-fund
+      - name: Publish public storefront only
+        env:
+          FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
+        run: |
+          test -n "$FIREBASE_TOKEN"
+          jq -e '{hosting:(.hosting[]|select(.site=="zari-rice" and .public=="public"))}' firebase.json > storefront-release.json
+          "$RUNNER_TEMP/tools/node_modules/.bin/firebase" deploy --only hosting:zari-rice --config storefront-release.json --project zari-rice --non-interactive
