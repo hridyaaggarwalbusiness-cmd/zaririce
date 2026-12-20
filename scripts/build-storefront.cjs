@@ -24,5 +24,17 @@ const index=path.join(out,'index.html');
 const html=fs.readFileSync(index,'utf8').replace(/<link [^>]*rel="stylesheet"[^>]*>/g,(tag)=>tag.includes('styles.css')?'<link rel="stylesheet" href="'+bundle+'"/>':'');
 if(!html.includes(bundle))throw new Error('Missing stylesheet bundle');
 fs.writeFileSync(index,html);
+// Repackage the existing H.264 samples for progressive browser buffering.
+// Keep the original files available for native playback and offline builds.
+const {spawnSync,execFileSync}=require('node:child_process');
+if(spawnSync('ffmpeg',['-version'],{stdio:'ignore'}).status===0){
+  for(const track of ['hd','mobile']){
+    const src=path.join(out,'assets','films','grain-'+track+'-v3.mp4');
+    execFileSync('ffmpeg',['-nostdin','-loglevel','error','-i',src,'-map','0:v:0',
+      '-c:v','copy','-movflags','+frag_keyframe+empty_moov+default_base_moof',
+      src.replace(/\.mp4$/,'.stream.mp4')]);
+  }
+  fs.writeFileSync(index,html.replace('id="filmVideo"','id="filmVideo" data-stream="true"'));
+}
 fs.writeFileSync(path.join(out,'robots.txt'),'User-agent: *\nAllow: /\nSitemap: https://zari-rice.web.app/sitemap.xml\n');
 fs.writeFileSync(path.join(out,'sitemap.xml'),'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://zari-rice.web.app/</loc></url></urlset>\n');
