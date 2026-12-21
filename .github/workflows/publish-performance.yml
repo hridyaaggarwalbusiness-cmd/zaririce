@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   publish:
-    if: github.event.before == '24a88ccbc2a11ceead08c95509f233fd9a2b51c7'
+    if: github.event.before == '1d696b80e4b26d214793f4b515291cee87deba08'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
