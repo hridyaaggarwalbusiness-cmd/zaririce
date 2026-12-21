@@ -160,7 +160,7 @@
     return true;
   }
   function install(kind,nativeOnly=false){
-    releaseStream();
+    stopGlide();releaseStream();
     surface.hidden=true;
     clearTimers();cancelTick();cancelFrame();++generation;source=kind;ready=false;failed=false;
     stage.classList.remove('film-loaded','film-failed');$('filmRetry').hidden=true;$('filmStatus').title='';status('Preparing the film…');
@@ -204,7 +204,55 @@
     if(!started||failed||video.readyState<2||video.seeking)return;
     syncFinal();onFrame(video.currentTime);observe();tick();
   }
-  function update(){
+  // Follow native scroll without intercepting wheel/touch events. Only the
+  // film playhead has inertia; the page and collection use the real offset.
+  let goal=0,velocity=0,previousTime=0,glideRAF=0,previousRange=0;
+  function stopGlide(){
+    cancelAnimationFrame(glideRAF);
+    glideRAF=previousTime=velocity=0;
+  }
+  function advance(now){
+    glideRAF=0;
+    // A scroll/resize in the same frame will supply a fresher goal.
+    if(layoutRAF)return;
+    if(watching || failed || reduced() || document.hidden){stopGlide();return}
+    const dt=previousTime?Math.max(0,now-previousTime):1000/60;
+    previousTime=now;
+    const distance=goal-target;
+    const gap=Math.abs(distance);
+    // Critically damped spring, integrated exactly for the elapsed time.
+    // Tighten tracking on flings and near the ends of the pinned section.
+    const edge=clamp(Math.min(goal,1-goal)/.045);
+    // Shorten the tail of small trackpad movements without making wheel
+    // steps abrupt. Rates are inverse milliseconds, independent of refresh rate.
+    const fine=1-clamp(gap/.014);
+    const rate=.026+.012*fine+.041*(1-edge)+.047*clamp((gap-.045)/.085);
+    if(velocity*distance<0)velocity=0;
+    const decay=Math.exp(-rate*dt);
+    const slope=rate*distance-velocity;
+    const remaining=(distance+slope*dt)*decay;
+    if(remaining*distance<=0 || Math.abs(remaining)<.0005){
+      target=goal;stopGlide();
+    }else{
+      velocity=(velocity+rate*slope*dt)*decay;
+      target=goal-remaining;
+      glideRAF=requestAnimationFrame(advance);
+    }
+    tick();
+  }
+  function followScroll(p,range,now){
+    const jump=Math.abs(p-goal)>.22;
+    const resized=Math.abs(range-previousRange)>1;
+    previousRange=range;
+    goal=p;
+    if(!ready || reduced() || source==='local' || resized || jump ||
+       p===0 || p===1 || Math.abs(p-target)<.0005){
+      stopGlide();target=p;tick();return;
+    }
+    cancelAnimationFrame(glideRAF);
+    advance(now);
+  }
+  function update(now){
     layoutRAF=0;const g=geometry(),p=clamp((g.top-g.rect.top)/g.range);const height=document.documentElement.scrollHeight-innerHeight;const bar=$('readingProgress');if(bar)bar.style.width=`${clamp(scrollY/Math.max(1,height))*100}%`;
     section.classList.toggle('journey-reduced',reduced());
     if(!started && !document.hidden && !reduced()){
@@ -213,18 +261,18 @@
       if((heroPainted && (!lowData() || near)) || (g.rect.top<innerHeight && g.rect.bottom>0))start();
     }
     if(!watching&&!failed){
-      target=reduced()?(manual??0):p;tick();
+      followScroll(reduced()?(manual??0):p,g.range,now);
     }
   }
   function refresh(){if(!layoutRAF)layoutRAF=requestAnimationFrame(update);}
-  function goChapter(i){i=Math.max(0,Math.min(chapters.length-1,i));manual=chapters[i].from/100;start();if(watching){watching=false;video.pause();section.classList.remove('journey-watch');video.controls=false;$('filmWatch').textContent='Watch film';}target=manual;const g=geometry();if(!reduced()&&!failed)window.scrollTo({top:scrollY+g.rect.top-g.top+g.range*manual,behavior:'smooth'});schedule();refresh();}
+  function goChapter(i){i=Math.max(0,Math.min(chapters.length-1,i));manual=chapters[i].from/100;start();if(watching){watching=false;video.pause();section.classList.remove('journey-watch');video.controls=false;$('filmWatch').textContent='Watch film';}stopGlide();if(reduced())target=manual;const g=geometry();if(!reduced()&&!failed)window.scrollTo({top:scrollY+g.rect.top-g.top+g.range*manual,behavior:'smooth'});schedule();refresh();}
   function reset(){
     if(localURL){URL.revokeObjectURL(localURL);localURL='';}watching=false;video.controls=false;section.classList.remove('journey-unavailable','journey-watch');$('filmWatch').textContent='Watch film';started=false;failed=false;errors.length=0;start();refresh();
   }
   async function watch(){
     if(failed){window.open(urls.original,'_blank','noopener,noreferrer');return;}
     if(watching){watching=false;video.pause();video.controls=false;section.classList.remove('journey-watch');$('filmWatch').textContent='Watch film';refresh();return;}
-    start();watching=true;surface.hidden=true;cancelTick();section.classList.add('journey-watch');video.controls=true;$('filmWatch').textContent='Return to scroll';
+    stopGlide();start();watching=true;surface.hidden=true;cancelTick();section.classList.add('journey-watch');video.controls=true;$('filmWatch').textContent='Return to scroll';
     try{
       if(Number.isFinite(video.duration) && !reduced() && Math.abs(video.currentTime-desired())>frame)video.currentTime=desired();
       await video.play();
@@ -247,9 +295,9 @@
     if(failed){reset();return}
     refresh();
   });
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();else cancelTick();});window.addEventListener('scroll',refresh,{passive:true});window.addEventListener('resize',refresh,{passive:true});window.visualViewport?.addEventListener('resize',refresh,{passive:true});motion.addEventListener?.('change',refresh);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();else{stopGlide();cancelTick();}});window.addEventListener('scroll',refresh,{passive:true});window.addEventListener('resize',refresh,{passive:true});window.visualViewport?.addEventListener('resize',refresh,{passive:true});motion.addEventListener?.('change',refresh);
   if('IntersectionObserver' in window)new IntersectionObserver(refresh,{rootMargin:'150% 0px'}).observe(section);
-  window.ZariJourney={get finalImage(){return atEnd()?null:last},refresh,goChapter,reset,importFilm(file){if(localURL)URL.revokeObjectURL(localURL);localURL=URL.createObjectURL(file);started=true;watching=false;section.classList.remove('journey-unavailable','journey-watch');video.controls=false;order=['local'];index=0;install('local');refresh();},diagnostics(){return {surface:surface.hidden?'native':'final',source,ready,failed,watching,target,presented,currentSrc:video.currentSrc,readyState:video.readyState,networkState:video.networkState,mediaError:video.error?.code||0,attempts:errors.slice()};}};
+  window.ZariJourney={get finalImage(){return atEnd()?null:last},refresh,goChapter,reset,importFilm(file){if(localURL)URL.revokeObjectURL(localURL);localURL=URL.createObjectURL(file);started=true;watching=false;section.classList.remove('journey-unavailable','journey-watch');video.controls=false;order=['local'];index=0;install('local');refresh();},diagnostics(){return {surface:surface.hidden?'native':'final',source,ready,failed,watching,goal,target,presented,currentSrc:video.currentSrc,readyState:video.readyState,networkState:video.networkState,mediaError:video.error?.code||0,attempts:errors.slice()};}};
   draw(0);
   const hero=document.querySelector('#home .hero-art img');
   let heroPainted=false;
